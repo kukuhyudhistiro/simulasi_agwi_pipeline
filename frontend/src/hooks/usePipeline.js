@@ -114,3 +114,14 @@ export function useTrace(pl, n) {
   }, [image, pixel?.[0], pixel?.[1], n, request, has])
   return options ? get('trace_pixel', options)?.trace : undefined
 }
+
+// A pixel-dependent op (e.g. kernel_at: window tracer of the selected pixel).
+export function usePixelOp(pl, op, enabled = true) {
+  const { request, get, has, image, pixel } = pl
+  const options = pixel ? { pixel } : null
+  useEffect(() => {
+    if (enabled && image && options && !has(op, options)) request(op, options)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [enabled, image, pixel?.[0], pixel?.[1], op, request, has])
+  return options ? get(op, options) : undefined
+}

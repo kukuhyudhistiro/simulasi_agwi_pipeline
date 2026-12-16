@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import { useI18n } from '../i18n/I18nContext.jsx'
 import MapCanvas from './canvas/MapCanvas.jsx'
-import { EnvelopeDiagram, Histogram, Matrix, SigmoidChart } from './canvas/Charts.jsx'
+import { EnvelopeDiagram, Histogram, Matrix, OrientationLegend, OrientationWheel, SigmoidChart } from './canvas/Charts.jsx'
+import { usePixelOp } from '../hooks/usePipeline.js'
 
 // Visualization of one stage frame. Every array comes from the engine (Python);
 // JS only maps values to colors.
@@ -190,13 +191,213 @@ function Stage3({ pl, frame, pick }) {
   }
 }
 
+// --------------------------------------------------------------------------- Stages 4-6
+const thetaDeg = (i, N) => ((i * 180) / N).toFixed(1).replace('.0', '')
+const layerOf = (arr, i) => {
+  const [, k1, k2] = arr.shape
+  return arr.data.subarray(i * k1 * k2, (i + 1) * k1 * k2)
+}
+
+function Thumbs({ arr, N, cmap, range, active, pixel, onPick }) {
+  return (
+    <div className="thumbs">
+      {Array.from({ length: N }, (_, i) => (
+        <div key={i} className={i === active ? 'thumb active' : 'thumb'}>
+          <MapCanvas arr={arr} layer={i} cmap={cmap} range={range} height={90} pixel={pixel} onPick={onPick} showRange={false} />
+          <span>{thetaDeg(i, N)}°</span>
+        </div>
+      ))}
+    </div>
+  )
+}
+
+function NormTable({ rows, N, theta }) {
+  return (
+    <table className="tbl">
+      <thead><tr><th />{Array.from({ length: N }, (_, i) => <th key={i} className={i === theta ? 'hlc' : ''}>{thetaDeg(i, N)}°</th>)}</tr></thead>
+      <tbody>{rows.map((r) => (
+        <tr key={r.label}><td>{r.label}</td>{r.norm.map((v, i) => <td key={i} className={i === theta ? 'hlc' : ''}>{fmt(v, 3)}</td>)}</tr>
+      ))}</tbody>
+    </table>
+  )
+}
+
+function Stage4({ pl, frame, theta, N, pick }) {
+  const { t } = useI18n()
+  const r = pl.get('kernel')
+  const ka = usePixelOp(pl, 'kernel_at')
+  if (!r || !ka) return <Loading />
+  const a = ka.arrays, s = ka.stats, tb = ka.tables
+  const k = a.psi.shape[1]
+  const th = thetaDeg(theta, N)
+  const big = k <= 7 ? 200 : 180
+  switch (frame) {
+    case 'rotate':
+      return (
+        <div>
+          <div className="row4">
+            <Matrix data={layerOf(a.x, theta)} k={k} digits={0} size={150} title={t('visual.m_row')} />
+            <Matrix data={layerOf(a.y, theta)} k={k} digits={0} size={150} title={t('visual.n_col')} />
+            <Matrix data={layerOf(a.xr, theta)} k={k} digits={1} size={150} title={`m′ (θ = ${th}°)`} />
+            <Matrix data={layerOf(a.yr, theta)} k={k} digits={1} size={150} title={`n′ (θ = ${th}°)`} />
+          </div>
+          <p className="kv"><span className="ref">{t('visual.axis_note')}</span></p>
+        </div>
+      )
+    case 'kernel_pixel':
+      return (
+        <div>
+          <div className="row3">
+            <Matrix data={layerOf(a.env, theta)} k={k} signed={false} size={big} title={`exp(−½(m′²/σ_x² + n′²/σ_y²))`} />
+            <Matrix data={layerOf(a.car, theta)} k={k} size={big} title={`× sin(2π f₀ m′)`} />
+            <Matrix data={layerOf(a.psi, theta)} k={k} size={big} title={`= ψ_imag (θ = ${th}°)`} />
+          </div>
+          <p className="kv">{t('visual.pixel')} ({s.pixel.join(', ')}): f₀ = {fmt(s.f0)}, σ_x = {fmt(s.sigma_x, 3)}, σ_y = {fmt(s.sigma_y, 3)} · ‖ψ‖₂ = {fmt(tb.norm[theta], 4)} · Σψ = {fmt(tb.dc[theta])}</p>
+        </div>
+      )
+    case 'bank':
+      return (
+        <div>
+          <div className="bank">
+            {Array.from({ length: N }, (_, i) => (
+              <Matrix key={i} data={layerOf(a.psi, i)} k={k} size={92} title={`${thetaDeg(i, N)}°`} />
+            ))}
+          </div>
+          <NormTable rows={[{ label: `‖ψ‖₂ ${t('visual.pixel').toLowerCase()}`, norm: tb.norm }]} N={N} theta={theta} />
+          <p className="kv"><span className="ref">{t('visual.bank_note')}</span></p>
+        </div>
+      )
+    default: {
+      const st = r.stats, smp = r.tables.samples, refs = r.tables.refs
+      const sk = r.arrays.sample_kernels
+      const kk = sk.shape[2]
+      const per = N * kk * kk
+      return (
+        <div>
+          <div className="row2">
+            <MapCanvas arr={r.arrays.norm0} cmap="viridis" range="minmax" pixel={pl.pixel} onPick={pick}
+              title={`‖ψ_imag‖₂ (θ = 0°) ∈ [${fmt(st.norm0_min, 3)}, ${fmt(st.norm0_max, 3)}]`}
+              markers={smp.map((q) => [q.x, q.y, 'circle'])} />
+            <div className="bank">
+              {smp.map((q, i) => (
+                <Matrix key={q.q} data={sk.data.subarray(i * per + theta * kk * kk, i * per + (theta + 1) * kk * kk)} k={kk} size={92}
+                  title={`q${q.q * 100} ρ=${fmt(q.rho, 2)} f₀=${fmt(q.f0, 3)}`} />
+              ))}
+            </div>
+          </div>
+          <NormTable N={N} theta={theta} rows={[
+            { label: `f_min = ${refs.f_min.f0}`, norm: refs.f_min.norm },
+            { label: `f_max = ${refs.f_max.f0}`, norm: refs.f_max.norm },
+            ...smp.map((q) => ({ label: `q${q.q * 100} (f₀ ${fmt(q.f0, 3)})`, norm: q.norm })),
+          ]} />
+          <p className="kv"><span className="ref">{t('visual.norm_note')}</span></p>
+        </div>
+      )
+    }
+  }
+}
+
+function WindowTracer({ pl, theta, N, progress, playing }) {
+  const { t } = useI18n()
+  const pre = pl.get('preprocess')
+  const ka = usePixelOp(pl, 'kernel_at')
+  if (!ka) return <Loading />
+  const a = ka.arrays, tb = ka.tables
+  const k = a.patch.shape[0]
+  const patch = a.patch.data
+  const psi = layerOf(a.psi, theta)
+  const prod = layerOf(a.prod, theta)
+  const n = playing ? Math.round(progress * k * k) : k * k
+  let partial = 0
+  for (let i = 0; i < n; i++) partial += prod[i]
+  const [px, py] = ka.stats.pixel
+  const h = (k - 1) / 2
+  return (
+    <div>
+      <div className="row4">
+        <MapCanvas arr={pre?.arrays.I_norm} range={[0, 1]} pixel={pl.pixel} onPick={(x, y) => pl.setPixel([x, y])}
+          title="I_norm" height={180} markers={[[px - h, py - h, 'corner'], [px + h, py + h, 'corner']]} />
+        <Matrix data={patch} k={k} signed={false} size={170} title={`${t('visual.window')} ${k}×${k}${ka.stats.border ? ' (reflect)' : ''}`} progressCells={n} />
+        <Matrix data={psi} k={k} size={170} title={`ψ_imag (θ = ${thetaDeg(theta, N)}°)`} progressCells={n} />
+        <Matrix data={prod} k={k} size={170} title="I · ψ" progressCells={n} />
+      </div>
+      <p className="kv">
+        Σ ({n}/{k * k}) = <strong>{fmt(partial, 6)}</strong>
+        {n === k * k && <> · R_θ (agwi.vec) = <strong>{fmt(tb.R[theta], 6)}</strong></>}
+        {' '}<span className="ref">{t('visual.window_note')}</span>
+      </p>
+    </div>
+  )
+}
+
+function Stage5({ pl, frame, theta, N, progress, playing, pick }) {
+  const { t } = useI18n()
+  if (frame === 'window') return <WindowTracer pl={pl} theta={theta} N={N} progress={progress} playing={playing} />
+  const r = pl.get('response')
+  if (!r) return <Loading />
+  return (
+    <div>
+      <MapCanvas arr={r.arrays.R} layer={theta} cmap="diverging" range="symmetric" pixel={pl.pixel} onPick={pick}
+        title={`R_θ, θ = ${thetaDeg(theta, N)}°`} note={t('visual.clipped')} height={300} />
+      <Thumbs arr={r.arrays.R} N={N} cmap="diverging" range="symmetric" active={theta} pixel={pl.pixel} onPick={pick} />
+    </div>
+  )
+}
+
+function Stage6({ pl, frame, theta, N, trace, pick }) {
+  const { t } = useI18n()
+  const R = pl.get('response')
+  const r = pl.get('max_pooling')
+  if (!r || !R) return <Loading />
+  const ms = trace?.steps?.find((s) => s.formula === 'F2.12')?.output
+  const w = trace?.steps?.find((s) => s.formula === 'F2.13')?.output
+  const a = r.arrays, st = r.stats
+  switch (frame) {
+    case 'abs':
+      return (
+        <div className="row2">
+          <MapCanvas arr={R.arrays.R} layer={theta} cmap="diverging" range="symmetric" pixel={pl.pixel} onPick={pick}
+            title={`R_θ (θ = ${thetaDeg(theta, N)}°)`} note={t('visual.clipped')} />
+          {ms ? <OrientationWheel values={ms} N={N} winner={w?.index} title={t('visual.wheel_pixel')} /> : <Loading />}
+        </div>
+      )
+    case 'max':
+      return (
+        <div className="row2">
+          <MapCanvas arr={a.E} cmap="viridis" range="robust" pixel={pl.pixel} onPick={pick} title="E_AGWi = max_θ |R_θ|" note={t('visual.clipped')} />
+          {ms ? <OrientationWheel values={ms} N={N} winner={w?.index} title={`E(p) = ${fmt(w?.value)} · θ* = ${w?.theta_deg}°`} /> : <Loading />}
+        </div>
+      )
+    case 'argmax':
+      return (
+        <div>
+          <MapCanvas arr={a.winner} cmap="orientation" value={a.E} N={N} pixel={pl.pixel} onPick={pick}
+            title={t('visual.argmax_title')} height={320} />
+          <OrientationLegend N={N} />
+          <p className="kv"><span className="ref">{t('visual.argmax_note')}</span></p>
+        </div>
+      )
+    default:
+      return (
+        <div>
+          <div className="row2">
+            <MapCanvas arr={a.E_norm} cmap="gray" range={[0, 1]} pixel={pl.pixel} onPick={pick} title="E_norm ∈ [0, 1]" />
+            <MapCanvas arr={a.E_norm} cmap="viridis" range="robust" pixel={pl.pixel} onPick={pick} title={t('visual.robust_view')} note={t('visual.clipped')} />
+          </div>
+          <Histogram hist={r.tables.hist_E_norm} labels={['hist E_norm']} axis="E_norm: 0 … 1" height={90} />
+          <p className="kv">min E = {fmt(st.E_min, 6)} · max E = {fmt(st.E_max, 4)} · {t('visual.pixel')}: E_norm = {fmt(trace?.steps?.find((s) => s.formula === 'F2.14')?.output)}</p>
+        </div>
+      )
+  }
+}
+
 // --------------------------------------------------------------------------- not built yet
 function Pending({ stage }) {
   const { t } = useI18n()
   return <p className="notice">{t('visual.pending').replace('{n}', stage.pending)}</p>
 }
 
-const VIEWS = { 1: Stage1, 2: Stage2, 3: Stage3 }
+const VIEWS = { 1: Stage1, 2: Stage2, 3: Stage3, 4: Stage4, 5: Stage5, 6: Stage6 }
 
 export default function StageView(props) {
   const View = props.stage.pending ? Pending : VIEWS[props.stage.n]

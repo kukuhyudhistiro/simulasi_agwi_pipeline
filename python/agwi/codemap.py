@@ -30,6 +30,12 @@ FORMULA_CODE = {
     "F2.7": [("lga.methods_v2", "_agwi_svc"), ("lga.methods_v2", "compute_f0_sigma_maps")],
     "F2.8": [("lga.methods_v2", "_agwi_svc")],
     "F2.9": [("lga.methods_v2", "_agwi_svc")],
+    "D2.2": [("lga.methods_v2", "_agwi_svc")],
+    "D2.3": [("lga.methods_v2", "_agwi_svc")],
+    "F2.10": [("lga.methods_v2", "_agwi_svc")],
+    "F2.11": [("lga.methods_v2", "_agwi_svc"), ("lga.methods_v2", "run_agwi")],
+    "F2.12": [("lga.methods_v2", "_agwi_svc")],
+    "F2.13": [("lga.methods_v2", "_agwi_svc")],
 }
 
 _MARK = re.compile(r"#\s*\[(?P<id>[A-Z]\d\.\d+)\]\s*(?P<edge>begin|end)")

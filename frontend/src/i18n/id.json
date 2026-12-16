@@ -68,7 +68,17 @@
     "sigmoid": "Sigmoid ρ_L → f₀",
     "f0": "Peta f₀",
     "sigma": "Peta σ",
-    "envelope": "Envelope σ_x, σ_y"
+    "envelope": "Envelope σ_x, σ_y",
+    "rotate": "Rotasi koordinat",
+    "kernel_pixel": "Kernel di piksel",
+    "bank": "8 orientasi",
+    "field": "Medan kernel",
+    "window": "Tracer jendela",
+    "theta_sweep": "Respons per θ",
+    "abs": "Magnitudo |R_θ|",
+    "max": "Max-pooling",
+    "argmax": "Orientasi pemenang",
+    "normalize": "Min-max → E_norm"
   },
   "visual": {
     "computing": "Menghitung…",
@@ -93,7 +103,17 @@
     "above_mid": "f₀ di atas titik tengah",
     "f0_paper": "Naskah §5.3: 92.8 % piksel BSDS500 berada dalam 1 % dari f_min (definisi dari scripts/diagnose_adaptation.py: f₀ < f_min + 0.01·(f_max − f_min)).",
     "sigma_note": "Naskah §3.3.2: σ berkisar 0.42–3.75 piksel untuk f₀ ∈ [0.05, 0.45]. Di f_min, σ_y = 7.5 px jauh melebihi jendela 7×7.",
-    "envelope_note": "Di f_min, λ = 20 px: jendela 7×7 hanya memuat sekitar sepertiga periode carrier, jadi kernel bekerja seperti filter turunan pertama. Di f_max, λ ≈ 2.2 px dan envelope sempit. Catatan T5: klaim naskah 88 %/11 % massa envelope di dalam jendela belum dapat direproduksi (lihat panel Formula, Pers. 8)."
+    "envelope_note": "Di f_min, λ = 20 px: jendela 7×7 hanya memuat sekitar sepertiga periode carrier, jadi kernel bekerja seperti filter turunan pertama. Di f_max, λ ≈ 2.2 px dan envelope sempit. Catatan T5: klaim naskah 88 %/11 % massa envelope di dalam jendela belum dapat direproduksi (lihat panel Formula, Pers. 8).",
+    "m_row": "m (offset baris)",
+    "n_col": "n (offset kolom)",
+    "axis_note": "Sesuai _agwi_svc: x di kode = m = offset BARIS, sehingga pada θ = 0 carrier berjalan ke bawah dan merespons tepi horizontal. GWi statis (Paper 1) memakai x = kolom; maksimum lintas θ sama, label per-θ bergeser θ → 90° − θ.",
+    "bank_note": "Kernel tidak dinormalisasi (Tabel 2). Norma berubah dengan θ karena sampling diskret 7×7.",
+    "norm_note": "Naskah §3.5: norma L2 3.010 di f_min dan 0.030 di f_max. Keduanya cocok pada θ = 0°. Di f_max norma bergantung kuat pada θ (0.48 pada 22.5°, 0.30 pada 45°): σ_x = 0.42 px sangat sempit, dan pada θ = 0° semua tap dengan carrier ≠ 0 ada di |m′| ≥ 1, tempat envelope hanya ≈ 0.06; pada θ miring ada tap dengan |m′| < 1.",
+    "window": "Jendela",
+    "window_note": "Jumlah berjalan dihitung di browser dari nilai Python; nilai resmi R_θ dari agwi.vec (identik dengan _agwi_svc).",
+    "wheel_pixel": "|R_θ| di piksel terpilih",
+    "argmax_title": "θ* (warna) × E (kecerahan)",
+    "argmax_note": "θ* = argmax pertama (sama dengan kondisi m > max_mag di _agwi_svc). Ingat konvensi sumbu: θ* = 0° berarti tepi horizontal."
   },
   "trace": {
     "pixel": "Piksel",

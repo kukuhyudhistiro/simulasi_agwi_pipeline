@@ -71,7 +71,51 @@ def build(ctx: dict, pixel, upto: int, p: dict) -> dict:
         _trace_s2(tr, ctx["s2"], x, y, p, r6)
     if upto >= 3:
         _trace_s3(tr, ctx["s2"]["rho"], ctx["s3"], x, y, p, r6)
+    if upto >= 4:
+        _trace_s4(tr, ctx["s3"], x, y, p, r6)
+    if upto >= 5:
+        _trace_s5(tr, ctx["s5"]["R"], x, y, p, r6)
+    if upto >= 6:
+        _trace_s6(tr, ctx["s6"], x, y, p, r6)
     return tr.as_dict()
+
+
+def _deg(o, N):
+    return round(o * 180.0 / N, 2)
+
+
+def _trace_s4(tr, s3, x, y, p, r6):
+    import numpy as np
+    from .stages import kernel_bank
+    N, k = int(p["n_orientations"]), int(p["kernel_size"])
+    tr.step("D2.2", "theta_o = o * pi / N", {"N": N}, [_deg(o, N) for o in range(N)], stage=4, algo_line=8,
+            note={"id": "derajat; di kode m = offset baris, jadi theta = 0 merespons tepi horizontal",
+                  "en": "degrees; in the code m = row offset, so theta = 0 responds to horizontal edges"})
+    b = kernel_bank(float(s3["f0"][y, x]), float(s3["sigma_x"][y, x]), float(s3["sigma_y"][y, x]), N, k)
+    tr.step("F2.10", "||psi_imag(theta_o)||_2 at this pixel",
+            {"f0": r6(s3["f0"][y, x]), "sigma_x": r6(s3["sigma_x"][y, x]), "sigma_y": r6(s3["sigma_y"][y, x])},
+            [r6(np.linalg.norm(b["psi"][o])) for o in range(N)], stage=4, algo_line=9,
+            note={"id": "tanpa normalisasi kernel: amplitudo ikut f0 dan theta", "en": "no kernel normalization: the gain follows f0 and theta"})
+    tr.step("F2.10", "sum psi_imag (DC) = 0 for an odd kernel", {}, float(max(abs(b["psi"][o].sum()) for o in range(N))),
+            stage=4, algo_line=9)
+
+
+def _trace_s5(tr, R, x, y, p, r6):
+    N = R.shape[0]
+    for o in range(N):
+        tr.step("F2.11", f"R_{o} = sum I_pad * psi (theta = {_deg(o, N)} deg)", {}, r6(R[o, y, x]), stage=5, algo_line=10)
+
+
+def _trace_s6(tr, s6, x, y, p, r6):
+    M = s6["M"]
+    N = M.shape[0]
+    w = int(s6["winner"][y, x])
+    tr.step("F2.12", "M_o = |R_o|", {}, [r6(M[o, y, x]) for o in range(N)], stage=6, algo_line=11)
+    tr.step("F2.13", "E_AGWi = max_o M_o", {}, {"value": r6(s6["E"][y, x]), "index": w, "theta_deg": _deg(w, N)},
+            stage=6, algo_line=13)
+    E = s6["E"]
+    tr.step("F2.14", "E_norm = (E - min E) / (max E - min E)",
+            {"E": r6(E[y, x]), "min": r6(E.min()), "max": r6(E.max())}, r6(s6["E_norm"][y, x]), stage=6, algo_line=15)
 
 
 def _trace_s2(tr, s2, x, y, p, r6):

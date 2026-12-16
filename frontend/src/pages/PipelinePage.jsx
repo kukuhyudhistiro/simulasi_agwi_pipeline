@@ -34,11 +34,14 @@ export default function PipelinePage({ pl }) {
   const resolved = res?.params_resolved
   const N = resolved?.n_orientations ?? pl.params.n_orientations ?? 8
 
-  // Default theta: the winning orientation at the selected pixel (F2.13 step).
+  // Default theta: the winning orientation at the selected pixel (F2.13 step, or the
+  // window tracer of Stages 4-5).
+  const ka = pl.pixel ? pl.get('kernel_at', { pixel: pl.pixel }) : undefined
   const winner = useMemo(() => {
     const s = trace?.steps?.find((x) => x.formula === 'F2.13')
-    return Number.isInteger(s?.output?.index) ? s.output.index : 0
-  }, [trace])
+    if (Number.isInteger(s?.output?.index)) return s.output.index
+    return Number.isInteger(ka?.stats?.winner) ? ka.stats.winner : 0
+  }, [trace, ka])
   useEffect(() => setThetaSel(null), [pl.pixel, N])
   // Stage 7 needs scipy + scikit-image + pandas: load them in the background once the user
   // is close to it (Stage 5+) or plays the timeline, so Stage 7 draws without waiting.

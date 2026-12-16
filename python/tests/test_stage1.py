@@ -57,7 +57,7 @@ def test_api_preprocess_and_trace():
 
 def test_api_unimplemented_stage_is_an_error():
     with pytest.raises(api.ApiError) as e:
-        api.dispatch("kernel", {"image": {"sample": "jagung3"}})
+        api.dispatch("final", {"image": {"sample": "jagung3"}})
     assert e.value.code == "not_implemented"
 
 

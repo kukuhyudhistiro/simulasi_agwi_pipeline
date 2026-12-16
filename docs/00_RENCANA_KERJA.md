@@ -181,6 +181,28 @@ tes lintas runtime memakai toleransi rel 1e-12 dan hash PNG 8-bit, yang lulus.
 
 Contoh angka per citra (Tabel 2): jagung3 median ρ_L 0.070; BSDS 3063 median 0.036, 98.8 % piksel f₀ ≈ f_min.
 
+## 5d. Hasil Langkah 4 (Stage 4–6, 16 Des 2026)
+
+| Bagian | Isi |
+|---|---|
+| Stage 4 `kernel` | Peta norma L2 kernel per piksel (θ = 0°), kernel contoh di kuantil ρ_L 50/90/99/99.9/100 %, tabel norma per θ untuk f_min, f_max dan kuantil. Frame: rotasi (m, n → m′, n′), kernel di piksel (envelope × carrier), 8 orientasi, medan kernel |
+| Op `kernel_at` (per piksel) | Patch 7×7 ber-padding reflect, kernel semua θ, hasil kali dan jumlah tap demi tap; cek: Σ patch·ψ == R_o dari `agwi.vec` (terukur Δ = 0, juga di tepi citra) |
+| Stage 5 `response` | R_o [N, H, W] dari `vec.iter_orientations` dengan argumen `run_agwi` (BORDER_REFLECT). Frame: tracer jendela beranimasi, sapuan θ |
+| Stage 6 `max_pooling` | \|R_o\|, E_AGWi = max, θ* = argmax pertama, E_norm min-max. Cek: `_agwi_svc` verbatim Python di potongan 16×16 tengah citra (tol 1e-12; native Δ 2.9e-17 karena exp skalar vs vektor numpy), dan Numba seluruh citra (native, Δ = 0) |
+| Penanda kode | `[D2.2] [D2.3] [F2.10] [F2.11] [F2.13]` di `vec.py`, `[F2.12]–[F2.14]` di `stages.py` (hanya komentar; tes `vec` tetap identik bit) |
+
+**Temuan T11 (norma kernel):** naskah §3.5 menyebut norma L2 kernel 3.010 di f_min dan 0.030 di f_max.
+Keduanya benar **pada θ = 0° (dan 90°)** saja. Di f_max norma per θ adalah 0.030 / 0.480 / 0.301 / 0.480 (0°, 22.5°, 45°, 67.5°):
+σ_x = 0.42 px, dan pada θ = 0° semua tap dengan carrier ≠ 0 ada di |m′| ≥ 1 (envelope ≈ 0.06), sedangkan pada θ miring
+ada tap dengan |m′| < 1. Jadi rasio 3.010/0.030 ≈ 100× hanya berlaku untuk θ = 0° dan 90°; pada orientasi lain rasionya 6–9×.
+Ditampilkan di Stage 4 dan catatan Pers. (10).
+
+| Uji | Hasil |
+|---|---|
+| `pytest` native | 74 lulus, 1 dilewati (baru: `test_stage456.py`) |
+| `npm run check:pyodide` | 49 lulus, 26 dilewati (Numba) |
+| Browser | Stage 4 (4 frame), 5 (2 frame), 6 (4 frame) tampil; badge ✓ Stage 5–6; θ awal = orientasi pemenang di piksel |
+
 ## 6. Keputusan
 
 Diputuskan 16 Des 2026:

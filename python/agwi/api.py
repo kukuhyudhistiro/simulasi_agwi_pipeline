@@ -26,8 +26,8 @@ from .errors import ApiError
 # Figure 2: six method stages, plus the Section 4.2 protocol (7).
 STAGE_OF = {"preprocess": 1, "activity": 2, "adaptive": 3, "kernel": 4,
             "response": 5, "max_pooling": 6, "final": 7}
-OPS = ("meta", "load_image", *STAGE_OF, "trace_pixel")
-IMPLEMENTED = {1, 2, 3}          # grows with Langkah 3-5 of docs/00_RENCANA_KERJA.md
+OPS = ("meta", "load_image", *STAGE_OF, "trace_pixel", "kernel_at")
+IMPLEMENTED = {1, 2, 3, 4, 5, 6}          # grows with Langkah 3-5 of docs/00_RENCANA_KERJA.md
 
 FORMULAS = {1: ["F2.1", "F2.2"],
             2: ["F2.3", "F2.4", "F2.5", "F2.6"],
@@ -98,6 +98,13 @@ def _run(img: dict, p: dict, n: int, o: dict) -> dict:
         res = stages.s2_activity(_run(img, p, 1, o)["keep"]["I"], p)
     elif n == 3:
         res = stages.s3_adaptive(_run(img, p, 2, o)["keep"]["rho"], p)
+    elif n == 4:
+        res = stages.s4_kernel(_run(img, p, 2, o)["keep"]["rho"], _run(img, p, 3, o)["keep"], p)
+    elif n == 5:
+        res = stages.s5_response(_run(img, p, 1, o)["keep"]["I"], _run(img, p, 2, o)["keep"]["rho"], p)
+    elif n == 6:
+        s5 = _run(img, p, 5, o)["keep"]
+        res = stages.s6_pool(s5["R"], s5["args"], p)
     else:  # pragma: no cover
         raise ValueError(n)
     res["compute_ms"] = (time.perf_counter() - t0) * 1000.0
@@ -164,6 +171,17 @@ def dispatch(op: str, payload: dict | None = None, transport: str = "b64") -> di
                     arrays=encode_all(arrays, transport), provenance=_provenance(img))
     p = presets.resolve(payload.get("params"))
     o = _options(payload)
+    if op == "kernel_at":
+        x, y = (int(v) for v in _pixel(o))
+        H, W = img["rgb"].shape[:2]
+        if not (0 <= x < W and 0 <= y < H):
+            raise ApiError("bad_param", f"pixel ({x}, {y}) outside the image {W}x{H}", "options.pixel")
+        res = stages.kernel_at(_run(img, p, 1, o)["keep"]["I"], _run(img, p, 3, o)["keep"],
+                               _run(img, p, 5, o)["keep"]["R"], p, (x, y))
+        return dict(op=op, image_key=img["key"], params_resolved=p, arrays=encode_all(res["arrays"], transport),
+                    tables=res["tables"], stats=res["stats"], fidelity=res["fidelity"],
+                    code=codemap.refs(["F2.10", "F2.11"]), provenance=_provenance(img),
+                    timing_ms={"total": (time.perf_counter() - t0) * 1000.0})
     if op == "trace_pixel":
         upto = min(int(o.get("stage", 1)), max(IMPLEMENTED))
         if not 1 <= upto <= 7:

@@ -467,8 +467,8 @@
     }
    ],
    "code_note": {
-    "id": "Kernel tidak dinormalisasi: norma L2-nya 3.010 di f_min dan 0.030 di f_max (§3.5), sehingga amplitudo respons ikut berubah dengan ρ_L. Varian A11 menormalkan L2.",
-    "en": "The kernel is not normalized: its L2 norm is 3.010 at f_min and 0.030 at f_max (§3.5), so the response amplitude changes with ρ_L. Variant A11 applies L2 normalization."
+    "id": "Kernel tidak dinormalisasi: norma L2-nya 3.010 di f_min dan 0.030 di f_max (§3.5), sehingga amplitudo respons ikut berubah dengan ρ_L. Varian A11 menormalkan L2. Kedua angka naskah berlaku pada θ = 0°; di f_max norma bergantung kuat pada θ (0.48 pada 22.5°, 0.30 pada 45°) karena σ_x = 0.42 px dan pada θ = 0° semua tap bercarrier ≠ 0 ada di |m′| ≥ 1.",
+    "en": "The kernel is not normalized: its L2 norm is 3.010 at f_min and 0.030 at f_max (§3.5), so the response amplitude changes with ρ_L. Variant A11 applies L2 normalization. Both paper values hold at θ = 0°; at f_max the norm depends strongly on θ (0.48 at 22.5°, 0.30 at 45°) because σ_x = 0.42 px and at θ = 0° every tap with a non-zero carrier lies at |m′| ≥ 1."
    },
    "code": {
     "file": "lga/methods_v2.py",

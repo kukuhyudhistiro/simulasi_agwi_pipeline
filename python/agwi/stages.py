@@ -183,3 +183,195 @@ def s3_adaptive(rho: np.ndarray, p: dict) -> dict:
 def agwi_params_of(p: dict):
     from .presets import agwi_params
     return agwi_params(p)
+
+
+# ----------------------------------------------------------------------------- Stage 4
+def kernel_bank(f0: float, sx: float, sy: float, n_orient: int, ksize: int):
+    """Kernels of one pixel for every orientation, tap by tap as in _agwi_svc.
+
+    Returns dict of [N, k, k] arrays: x (row offset), y (column offset), xr = m', yr = n',
+    env (Gaussian), car (sine carrier), psi = env * car. Scalar math (math.exp/sin) is used
+    for display; the response maps of Stage 5 come from agwi.vec.
+    """
+    import math
+    half = ksize // 2
+    out = {k: np.zeros((n_orient, ksize, ksize)) for k in ("x", "y", "xr", "yr", "env", "car", "psi")}
+    step = math.pi / n_orient
+    sx2, sy2, tpf = sx ** 2, sy ** 2, 2.0 * math.pi * f0
+    for o in range(n_orient):
+        th = o * step
+        c, s = math.cos(th), math.sin(th)
+        for xi in range(ksize):
+            for yi in range(ksize):
+                x, y = xi - half + 0.0, yi - half + 0.0
+                xp, yp = x * c + y * s, -x * s + y * c
+                g = math.exp(-0.5 * ((xp * xp) / sx2 + (yp * yp) / sy2))
+                sn = math.sin(tpf * xp)
+                for key, v in (("x", x), ("y", y), ("xr", xp), ("yr", yp), ("env", g), ("car", sn), ("psi", g * sn)):
+                    out[key][o, xi, yi] = v
+    return out
+
+
+def _norm_map(f0, sx, sy, ksize, theta=0.0):
+    """Per-pixel L2 norm of the kernel at one orientation (vectorized, same formula)."""
+    import math
+    half = ksize // 2
+    c, s = math.cos(theta), math.sin(theta)
+    sq = np.zeros(f0.shape)
+    sx2, sy2, tpf = sx ** 2, sy ** 2, 2.0 * np.pi * f0
+    for xi in range(ksize):
+        for yi in range(ksize):
+            x, y = xi - half + 0.0, yi - half + 0.0
+            xp, yp = x * c + y * s, -x * s + y * c
+            kval = np.exp(-0.5 * ((xp * xp) / sx2 + (yp * yp) / sy2)) * np.sin(tpf * xp)
+            sq += kval * kval
+    return np.sqrt(sq)
+
+
+QUANTILES = (0.5, 0.9, 0.99, 0.999, 1.0)
+
+
+def s4_kernel(rho: np.ndarray, s3: dict, p: dict) -> dict:
+    """D2.2, D2.3, F2.10: the kernel changes from pixel to pixel. Pixel-independent part:
+    the norm map at theta = 0, sample kernels at rho_L quantiles and at f_min / f_max, and
+    the L2 norm per orientation (Section 3.5 reports 3.010 at f_min and 0.030 at f_max)."""
+    N, k, g = int(p["n_orientations"]), int(p["kernel_size"]), p["aspect"]
+    c = s3["c"]
+    f0, sx, sy = s3["f0"], s3["sigma_x"], s3["sigma_y"]
+    norm0 = _norm_map(f0, sx, sy, k)
+    flat = rho.ravel()
+    samples, kernels = [], []
+    for q in QUANTILES:
+        qv = float(np.quantile(flat, q))
+        i = int(np.argmin(np.abs(flat - qv)))
+        yy, xx = divmod(i, rho.shape[1])
+        b = kernel_bank(float(f0[yy, xx]), float(sx[yy, xx]), float(sy[yy, xx]), N, k)
+        kernels.append(b["psi"])
+        samples.append(dict(q=q, x=xx, y=yy, rho=float(rho[yy, xx]), f0=float(f0[yy, xx]),
+                            sigma_x=float(sx[yy, xx]), sigma_y=float(sy[yy, xx]),
+                            norm=[float(np.linalg.norm(b["psi"][o])) for o in range(N)]))
+    refs = {}
+    for name, f in (("f_min", p["f_min"]), ("f_max", p["f_max"])):
+        sxf = c / f
+        b = kernel_bank(f, sxf, sxf / g, N, k)
+        refs[name] = dict(f0=f, sigma_x=sxf, sigma_y=sxf / g, kernels=b["psi"],
+                          norm=[float(np.linalg.norm(b["psi"][o])) for o in range(N)],
+                          dc=[float(b["psi"][o].sum()) for o in range(N)])
+    return dict(
+        arrays=dict(norm0=norm0, sample_kernels=np.stack(kernels),
+                    ref_kernels=np.stack([refs["f_min"]["kernels"], refs["f_max"]["kernels"]])),
+        tables=dict(samples=samples, theta_deg=[o * 180.0 / N for o in range(N)],
+                    refs={n: {k2: v for k2, v in r.items() if k2 != "kernels"} for n, r in refs.items()}),
+        stats=dict(N=N, k=k, gamma=g, c=c, norm0_min=float(norm0.min()), norm0_max=float(norm0.max()),
+                   norm0_median=float(np.median(norm0)), taps=N * k * k,
+                   lam_fmin=1.0 / p["f_min"], lam_fmax=1.0 / p["f_max"]),
+        fidelity=[],
+        keep=dict(norm0=norm0),
+    )
+
+
+def kernel_at(I: np.ndarray, s3: dict, R: np.ndarray, p: dict, pixel) -> dict:
+    """Window tracer at one pixel: the reflect-padded 7x7 patch, the kernel for every
+    orientation, the products and their sum, checked against the vectorized R_o."""
+    N, k = int(p["n_orientations"]), int(p["kernel_size"])
+    x, y = int(pixel[0]), int(pixel[1])
+    half = k // 2
+    padded = cv2.copyMakeBorder(I.astype(np.float64), half, half, half, half, cv2.BORDER_REFLECT)
+    patch = padded[y:y + k, x:x + k].copy()                      # = image_padded[r + xi, c + yi]
+    f0, sx, sy = float(s3["f0"][y, x]), float(s3["sigma_x"][y, x]), float(s3["sigma_y"][y, x])
+    b = kernel_bank(f0, sx, sy, N, k)
+    prod = patch[None] * b["psi"]
+    Rseq = np.zeros(N)
+    for o in range(N):                                           # tap order of _agwi_svc
+        acc, sq = 0.0, 0.0
+        for xi in range(k):
+            for yi in range(k):
+                acc += patch[xi, yi] * b["psi"][o, xi, yi]
+                sq += b["psi"][o, xi, yi] ** 2
+        Rseq[o] = acc / np.sqrt(sq) if (p["l2_normalize"] and sq > 0) else acc
+    Rv = R[:, y, x]
+    win = int(np.argmax(np.abs(Rv)))
+    return dict(
+        arrays=dict(patch=patch, prod=prod, **b),
+        tables=dict(R=Rv.tolist(), R_tap=Rseq.tolist(), absR=np.abs(Rv).tolist(),
+                    norm=[float(np.linalg.norm(b["psi"][o])) for o in range(N)],
+                    dc=[float(b["psi"][o].sum()) for o in range(N)],
+                    theta_deg=[o * 180.0 / N for o in range(N)]),
+        stats=dict(pixel=[x, y], f0=f0, sigma_x=sx, sigma_y=sy, winner=win,
+                   E=float(np.abs(Rv).max()), border=bool(x < half or y < half or
+                                                         x >= I.shape[1] - half or y >= I.shape[0] - half)),
+        fidelity=[compare("Σ patch·ψ (tap by tap, math.exp/sin) vs R_o of agwi.vec at this pixel", Rseq, Rv, tol=1e-12)],
+    )
+
+
+# ----------------------------------------------------------------------------- Stage 5
+def s5_response(I: np.ndarray, rho: np.ndarray, p: dict) -> dict:
+    """F2.11: signed response R_o for every orientation (agwi.vec.iter_orientations with the
+    arguments methods_v2.run_agwi passes to _agwi_svc, including BORDER_REFLECT padding)."""
+    from . import vec
+    from .presets import agwi_params
+    args = vec.svc_args(I, rho, agwi_params(p))
+    R = np.stack([r for _, _, r in vec.iter_orientations(*args)])
+    N = R.shape[0]
+    absR = np.abs(R)
+    return dict(
+        arrays=dict(R=R),
+        tables=dict(theta_deg=[o * 180.0 / N for o in range(N)],
+                    mean_abs=absR.reshape(N, -1).mean(1).tolist(), max_abs=absR.reshape(N, -1).max(1).tolist()),
+        stats=dict(N=N, k=int(p["kernel_size"]), border="BORDER_REFLECT", R_min=float(R.min()), R_max=float(R.max()),
+                   l2_normalize=bool(p["l2_normalize"])),
+        fidelity=[equal("padding = cv2.copyMakeBorder(..., BORDER_REFLECT) as in run_agwi",
+                        bool(np.array_equal(args[0], cv2.copyMakeBorder(I, int(p["kernel_size"]) // 2, int(p["kernel_size"]) // 2,
+                                                                        int(p["kernel_size"]) // 2, int(p["kernel_size"]) // 2,
+                                                                        cv2.BORDER_REFLECT))), True)],
+        keep=dict(R=R, args=args),
+    )
+
+
+# ----------------------------------------------------------------------------- Stage 6
+CROP = 16
+
+
+def s6_pool(R: np.ndarray, args: tuple, p: dict) -> dict:
+    """F2.12-F2.14: |R_o|, maximum over orientations (E_AGWi), per-image min-max (E_norm).
+
+    Checks: the verbatim _agwi_svc (plain Python, or its .py_func under Numba) on a 16x16
+    crop at the image centre must give exactly the same E; natively with Numba, the whole
+    image is also compared with the compiled _agwi_svc."""
+    # [F2.12] begin
+    M = np.abs(R)                                                # Eq. (12)
+    # [F2.12] end
+    # [F2.13] begin
+    E = np.zeros(R.shape[1:])
+    for o in range(R.shape[0]):
+        np.maximum(E, M[o], out=E)                               # Eq. (13), as agwi.vec.agwi_svc
+    winner = np.argmax(M, axis=0).astype(np.uint8)               # first maximum, as `m > max_mag`
+    # [F2.13] end
+    # [F2.14] begin
+    mn, mx = E.min(), E.max()
+    E_norm = (E - mn) / (mx - mn) if mx > mn else np.zeros_like(E)   # Eq. (14)
+    # [F2.14] end
+    H, W = E.shape
+    cs = min(CROP, H, W)
+    y0, x0 = (H - cs) // 2, (W - cs) // 2
+    padded, rho = args[0], args[1]
+    kz = int(args[4])
+    crop_args = (np.ascontiguousarray(padded[y0:y0 + cs + kz - 1, x0:x0 + cs + kz - 1]),
+                 np.ascontiguousarray(rho[y0:y0 + cs, x0:x0 + cs]), cs, cs, *args[4:])
+    py_loop = getattr(m._agwi_svc, "py_func", m._agwi_svc)
+    # Plain-Python _agwi_svc evaluates exp/sin on scalars; numpy may round them 1 ulp
+    # differently from the array kernels, hence the 1e-12 tolerance (max |Δ| is reported).
+    checks = [compare(f"E ≈ methods_v2._agwi_svc verbatim (Python), crop {cs}x{cs} at ({x0}, {y0}), tol 1e-12",
+                      E[y0:y0 + cs, x0:x0 + cs], py_loop(*crop_args), tol=1e-12)]
+    if m.NUMBA_AVAILABLE:
+        checks.append(compare("E == methods_v2._agwi_svc (Numba), whole image", E, m._agwi_svc(*args)))
+    counts = np.bincount(winner.ravel(), minlength=R.shape[0])
+    return dict(
+        arrays=dict(E=E, E_norm=E_norm, winner=winner),
+        tables=dict(winner_counts=counts.tolist(), hist_E_norm=np.histogram(E_norm, bins=100, range=(0, 1))[0].tolist(),
+                    theta_deg=[o * 180.0 / R.shape[0] for o in range(R.shape[0])]),
+        stats=dict(E_min=float(mn), E_max=float(mx), E_mean=float(E.mean()), crop=[x0, y0, cs],
+                   numba=bool(m.NUMBA_AVAILABLE)),
+        fidelity=checks,
+        keep=dict(E=E, E_norm=E_norm, winner=winner, M=M),
+    )

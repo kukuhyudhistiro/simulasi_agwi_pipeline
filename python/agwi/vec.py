@@ -84,20 +84,28 @@ def iter_orientations(image_padded, rho_L, H, W, ksize, n_orient,
     two_pi_f0 = 2.0 * np.pi * f0
     step = np.pi / n_orient
     for o in range(n_orient):
+        # [D2.2] begin
         theta = o * step
+        # [D2.2] end
         cos_t = math.cos(theta)
         sin_t = math.sin(theta)
         response = np.zeros((H, W))
         sq = np.zeros((H, W)) if l2_normalize else None
         for xi in range(ksize):
             for yi in range(ksize):
+                # [D2.3] begin
                 x = xi - half_k + 0.0
                 y = yi - half_k + 0.0
                 xp = x * cos_t + y * sin_t
                 yp = -x * sin_t + y * cos_t
+                # [D2.3] end
+                # [F2.10] begin
                 gauss = np.exp(-0.5 * ((xp * xp) / sx2 + (yp * yp) / sy2))
                 kval = gauss * np.sin(two_pi_f0 * xp)
+                # [F2.10] end
+                # [F2.11] begin
                 response += image_padded[xi:xi + H, yi:yi + W] * kval
+                # [F2.11] end
                 if sq is not None:
                     sq += kval * kval
         if sq is not None:
@@ -117,7 +125,9 @@ def agwi_svc(image_padded, rho_L, H, W, ksize, n_orient,
                                          k_s, f_min, f_max, rho_center, aspect,
                                          sigma_coef, adapt_freq, adapt_scale,
                                          f_static, sigma_static, l2_normalize):
-        np.maximum(output, np.abs(r), out=output)
+        # [F2.13] begin
+        np.maximum(output, np.abs(r), out=output)               # F2.12 |R_o|, F2.13 max
+        # [F2.13] end
         if on_orientation is not None:
             on_orientation(o, theta, r)
     return output

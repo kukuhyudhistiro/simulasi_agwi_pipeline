@@ -4,7 +4,7 @@ import StageView from '../StageViews.jsx'
 import MapCanvas from '../canvas/MapCanvas.jsx'
 
 // Stage visualization for the current frame, with the frame caption, the theta
-// selector (Stages 4-5: kernel field and per-orientation response), fidelity badges,
+// selector (Stages 4-5 and |R_θ| of Stage 6), fidelity badges,
 // and the final result E_norm side by side.
 export default function VisualPanel({ pl, stage, frame, progress, playing, theta, setTheta, N, trace, fast }) {
   const { t, pick } = useI18n()
@@ -12,7 +12,7 @@ export default function VisualPanel({ pl, stage, frame, progress, playing, theta
   const checks = res?.fidelity ?? []
   const failed = checks.filter((c) => !c.pass)
   const fin = pl.get('max_pooling')
-  const showTheta = [4, 5].includes(stage.n) && !stage.pending
+  const showTheta = [4, 5].includes(stage.n) || (stage.n === 6 && frame.key === 'abs')
   return (
     <section className={`panel visual ${fast ? 'wide' : ''} ${pl.isStale(stage.op) ? 'stale' : ''}`}>
       <div className="panel-head">

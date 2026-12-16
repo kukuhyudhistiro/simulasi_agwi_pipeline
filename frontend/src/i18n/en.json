@@ -68,7 +68,17 @@
     "sigmoid": "Sigmoid ρ_L → f₀",
     "f0": "f₀ map",
     "sigma": "σ map",
-    "envelope": "Envelope σ_x, σ_y"
+    "envelope": "Envelope σ_x, σ_y",
+    "rotate": "Coordinate rotation",
+    "kernel_pixel": "Kernel at the pixel",
+    "bank": "8 orientations",
+    "field": "Kernel field",
+    "window": "Window tracer",
+    "theta_sweep": "Response per θ",
+    "abs": "Magnitude |R_θ|",
+    "max": "Max pooling",
+    "argmax": "Winning orientation",
+    "normalize": "Min-max → E_norm"
   },
   "visual": {
     "computing": "Computing…",
@@ -93,7 +103,17 @@
     "above_mid": "f₀ above the midpoint",
     "f0_paper": "Paper §5.3: 92.8 % of BSDS500 pixels lie within 1 % of f_min (definition from scripts/diagnose_adaptation.py: f₀ < f_min + 0.01·(f_max − f_min)).",
     "sigma_note": "Paper §3.3.2: σ ranges over 0.42–3.75 pixels for f₀ ∈ [0.05, 0.45]. At f_min, σ_y = 7.5 px is far wider than the 7×7 window.",
-    "envelope_note": "At f_min, λ = 20 px: the 7×7 window holds about a third of a carrier period, so the kernel acts like a first-derivative filter. At f_max, λ ≈ 2.2 px and the envelope is narrow. Note T5: the paper's 88 %/11 % envelope mass inside the window could not be reproduced (see the Formula panel, Eq. 8)."
+    "envelope_note": "At f_min, λ = 20 px: the 7×7 window holds about a third of a carrier period, so the kernel acts like a first-derivative filter. At f_max, λ ≈ 2.2 px and the envelope is narrow. Note T5: the paper's 88 %/11 % envelope mass inside the window could not be reproduced (see the Formula panel, Eq. 8).",
+    "m_row": "m (row offset)",
+    "n_col": "n (column offset)",
+    "axis_note": "As in _agwi_svc: x in the code = m = ROW offset, so at θ = 0 the carrier runs downwards and responds to horizontal edges. Static GWi (Paper 1) uses x = column; the maximum over θ is the same, per-θ labels shift θ → 90° − θ.",
+    "bank_note": "Kernels are not normalized (Table 2). The norm changes with θ because of the discrete 7×7 sampling.",
+    "norm_note": "Paper §3.5: L2 norm 3.010 at f_min and 0.030 at f_max. Both hold at θ = 0°. At f_max the norm depends strongly on θ (0.48 at 22.5°, 0.30 at 45°): σ_x = 0.42 px is very narrow, and at θ = 0° every tap with a non-zero carrier lies at |m′| ≥ 1, where the envelope is only ≈ 0.06; at oblique θ there are taps with |m′| < 1.",
+    "window": "Window",
+    "window_note": "The running sum is computed in the browser from Python values; the official R_θ comes from agwi.vec (identical to _agwi_svc).",
+    "wheel_pixel": "|R_θ| at the selected pixel",
+    "argmax_title": "θ* (colour) × E (brightness)",
+    "argmax_note": "θ* = first argmax (same as the m > max_mag condition in _agwi_svc). Mind the axis convention: θ* = 0° means a horizontal edge."
   },
   "trace": {
     "pixel": "Pixel",
