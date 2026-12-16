@@ -19,6 +19,7 @@ from collections import OrderedDict
 import numpy as np
 
 from . import __version__, codemap, images, presets, stages, synthetic
+from . import compare as CMP
 from . import trace as trace_mod
 from .codec import encode, encode_all
 from .errors import ApiError
@@ -26,7 +27,8 @@ from .errors import ApiError
 # Figure 2: six method stages, plus the Section 4.2 protocol (7).
 STAGE_OF = {"preprocess": 1, "activity": 2, "adaptive": 3, "kernel": 4,
             "response": 5, "max_pooling": 6, "final": 7}
-OPS = ("meta", "load_image", *STAGE_OF, "trace_pixel", "kernel_at")
+COMPARE_OPS = ("compare_maps", "compare_curves", "compare_eval", "compare_verify")
+OPS = ("meta", "load_image", *STAGE_OF, "trace_pixel", "kernel_at", *COMPARE_OPS)
 IMPLEMENTED = {1, 2, 3, 4, 5, 6, 7}          # grows with Langkah 3-5 of docs/00_RENCANA_KERJA.md
 
 FORMULAS = {1: ["F2.1", "F2.2"],
@@ -47,6 +49,8 @@ _CACHE: OrderedDict = OrderedDict()
 MAX_IMAGES, MAX_CACHE = 6, 32
 _CURVES: OrderedDict = OrderedDict()   # (image key, Stage 7 params without t) -> 99-threshold counts
 MAX_CURVES = 16
+_CMP: OrderedDict = OrderedDict()      # image key -> comparison cache (maps, preprocess, curves)
+MAX_CMP = 4
 
 
 def _lru_put(store, key, value, limit):
@@ -60,6 +64,7 @@ def clear_cache():
     _IMAGES.clear()
     _CACHE.clear()
     _CURVES.clear()
+    _CMP.clear()
 
 
 # ----------------------------------------------------------------------------- inputs
@@ -196,15 +201,126 @@ def _meta() -> dict:
         presets={k: v for k, v in presets.PRESETS.items()},
         choices={k: list(v) for k, v in presets.CHOICES.items()},
         samples={k: dict(note=v["note"], has_gt=bool(v["gt"]), n_gt=len(v["gt"]), label=v.get("label", k),
-                         group=v.get("group"), default_pixel=v.get("default_pixel"))
+                         group=v.get("group"), default_pixel=v.get("default_pixel"), compare=bool(v.get("compare")))
                  for k, v in images.samples().items()},
         synthetic_kinds=list(synthetic.KINDS),
+        compare_entries=[dict(id=e["id"], label=e["label"], group=e["group"], kind=e["kind"],
+                              table=e.get("table"), extra=bool(e.get("extra")), same_as=CMP.same_as(e["id"]),
+                              preset=e.get("preset"), min_wavelength=e.get("min_wavelength"))
+                         for e in CMP.ENTRIES],
+        compare_groups=list(CMP.GROUPS), compare_protocol=CMP.PROTOCOL,
         stages=[dict(n=n, op=op, formula_ids=FORMULAS[n], algorithm_lines=ALGO_LINES[n],
                      implemented=n in IMPLEMENTED)
                 for op, n in STAGE_OF.items()],
         runtime=dict(python=sys.version.split()[0], platform=sys.platform, machine=platform.machine(),
                      numpy=np.__version__, opencv=cv2.__version__, pillow=PIL.__version__),
     )
+
+
+# ----------------------------------------------------------------------------- comparison page
+def _cmp_cache(img) -> dict:
+    c = _CMP.get(img["key"])
+    if c is None:
+        c = {"curves": {}}
+        _lru_put(_CMP, img["key"], c, MAX_CMP)
+    else:
+        _CMP.move_to_end(img["key"])
+    return c
+
+
+def _cmp_ids(payload) -> list[str]:
+    want = payload.get("methods") or ([payload["method"]] if payload.get("method") else CMP.ids())
+    return [CMP.entry(i)["id"] for i in want]
+
+
+def _stored_entry(img, eid):
+    doc = CMP.stored(img["meta"].get("sample")) if img["meta"].get("sample") else None
+    return doc, (doc or {}).get("entries", {}).get(eid)
+
+
+def _compare(op, payload, transport, t0):
+    if op == "compare_curves" and payload.get("set"):
+        names = list(payload["set"])
+        docs = {n: CMP.stored(n) for n in names}
+        missing = [n for n, d in docs.items() if d is None]
+        if missing:
+            raise ApiError("bad_param", f"no precomputed counts for {missing}", "set")
+        out = {}
+        for eid in _cmp_ids(payload):
+            per = [np.array(docs[n]["entries"][eid]["counts"]) for n in names]
+            s = CMP.summary(per)
+            s["per_image"] = {n: {k: v for k, v in CMP.summary([c]).items() if k not in ("P", "R", "F")}
+                              for n, c in zip(names, per)}
+            out[eid] = s
+        d0 = docs[names[0]]
+        return dict(op=op, set=names, source="precomputed", methods=out, protocol=CMP.PROTOCOL,
+                    reference=d0["reference"], runtime_native=d0["runtime"],
+                    timing_ms={"total": (time.perf_counter() - t0) * 1000.0})
+    img = _image(payload.get("image"))
+    cache = _cmp_cache(img)
+    if op == "compare_maps":
+        res, arrays, checks = {}, {}, []
+        for eid in _cmp_ids(payload):
+            r = CMP.edge_map(img, eid, cache)
+            arrays[eid] = r["u8"]
+            _, st = _stored_entry(img, eid)
+            res[eid] = dict(ms=r["ms"], map_sha256=r["map_sha256"], cached=bool(r.get("cached")),
+                            stored=bool(st))
+            if st:
+                ok = st["map_sha256"] == r["map_sha256"]
+                checks.append({"check": f"{eid}: 8-bit map == native map (SHA-256)", "pass": ok,
+                               "max_abs_diff": 0 if ok else None})
+        return dict(op=op, image_key=img["key"], image=img["meta"], methods=res,
+                    arrays=encode_all(arrays, transport), fidelity=checks, provenance=_provenance(img),
+                    timing_ms={"total": (time.perf_counter() - t0) * 1000.0})
+    if not img["gts"]:
+        raise ApiError("no_gt", "this image has no ground truth", "image")
+    if op == "compare_curves" and payload.get("methods") and not payload.get("live"):
+        # several entries at once: only from the stored native counts
+        doc, _ = _stored_entry(img, None)
+        if not doc:
+            raise ApiError("bad_param", "no precomputed counts for this image; ask one method at a time", "methods")
+        return dict(op=op, image_key=img["key"], source="precomputed",
+                    methods={e: CMP.summary([np.array(doc["entries"][e]["counts"])]) for e in _cmp_ids(payload)},
+                    timing_ms={"total": (time.perf_counter() - t0) * 1000.0})
+    eid = _cmp_ids(payload)[0]
+    if op == "compare_eval":
+        t = float(payload.get("threshold", 0.5))
+        v = CMP.edge_map(img, eid, cache)["v"]
+        c, maps = CMP.counts_at(v, img["gts"], t)
+        from lga import evaluate_v2 as ev
+        Pp, Rr, Ff = (float(x) for x in ev._prf(np.array(c, dtype=np.float64)))
+        return dict(op=op, method=eid, threshold=t, image_key=img["key"],
+                    counts=dict(cntR=c[0], sumR=c[1], cntP=c[2], sumP=c[3]), P=Pp, R=Rr, F=Ff,
+                    arrays=encode_all(maps, transport),
+                    timing_ms={"total": (time.perf_counter() - t0) * 1000.0})
+    doc, st = _stored_entry(img, eid)
+    if op == "compare_curves":
+        # stored native counts, else computed here in parts (options.part = [start, stop))
+        if st and not payload.get("live"):
+            return dict(op=op, method=eid, image_key=img["key"], source="precomputed", missing=0,
+                        summary=CMP.summary([np.array(st["counts"])]),
+                        timing_ms={"total": (time.perf_counter() - t0) * 1000.0})
+        n = len(CMP.thresholds())
+        key = CMP.config_key(eid)
+        c = cache["curves"].setdefault(key, np.full((n, 4), -1, np.int64))
+        part = payload.get("part") or [0, n]
+        todo = [i for i in range(int(part[0]), min(n, int(part[1]))) if c[i, 0] < 0]
+        if todo:
+            c[todo] = CMP.counts(CMP.edge_map(img, eid, cache)["v"], img["gts"], todo)
+        missing = int((c[:, 0] < 0).sum())
+        return dict(op=op, method=eid, image_key=img["key"], source="live", missing=missing,
+                    summary=None if missing else CMP.summary([c]),
+                    timing_ms={"total": (time.perf_counter() - t0) * 1000.0})
+    # compare_verify: recompute the 99-threshold counts here and compare with the stored ones
+    if not st:
+        raise ApiError("bad_param", "no precomputed counts for this image", "image")
+    live = CMP.counts(CMP.edge_map(img, eid, cache)["v"], img["gts"])
+    diff = int(np.abs(live - np.array(st["counts"])).max())
+    return dict(op=op, method=eid, image_key=img["key"],
+                fidelity=[{"check": f"{eid}: 99-threshold counts == precomputed native counts",
+                           "pass": diff == 0, "max_abs_diff": diff}],
+                timing_ms={"total": (time.perf_counter() - t0) * 1000.0})
 
 
 def dispatch(op: str, payload: dict | None = None, transport: str = "b64") -> dict:
@@ -216,6 +332,8 @@ def dispatch(op: str, payload: dict | None = None, transport: str = "b64") -> di
     if op == "meta":
         return _meta()
     t0 = time.perf_counter()
+    if op in COMPARE_OPS:
+        return _compare(op, payload, transport, t0)
     img = _image(payload.get("image"))
     if op == "load_image":
         arrays = {"rgb": img["rgb"]}

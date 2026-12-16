@@ -20,6 +20,13 @@ grain     synthetic maize-grain tray, 480x360: touching elliptical grains with a
           As in the reference, "all" marks the right/bottom pixel of each label
           change and "contact" the left/top one (1 px apart; matching tolerance
           0.0075 x diagonal = 4.5 px).
+
+texture   dense versus homogeneous (A-GWi, Section 3: high local gradient activity should
+          raise f0 towards f_max): the left half is a fine sine grating (period
+          `period` px, full contrast) whose orientation changes per 32 px block (seeded),
+          the right half a flat background with one disc. Built so that rho_L is high on
+          the left and near 0 on the right. GT: the boundary of the textured half and the
+          disc boundary (the grating itself has no GT: it is texture, not a boundary).
 """
 from __future__ import annotations
 
@@ -27,7 +34,7 @@ import numpy as np
 
 from .errors import ApiError
 
-KINDS = ("step", "bar", "ridge", "disc", "grain")
+KINDS = ("step", "bar", "ridge", "disc", "grain", "texture")
 
 
 def _coords(size, ss):
@@ -123,12 +130,45 @@ def _make_grain(spec):
     return np.repeat(g8[:, :, None], 3, axis=2), [gt], meta
 
 
+def _make_texture(spec):
+    size = int(spec.get("size", 256))
+    if not 64 <= size <= 512:
+        raise ApiError("bad_param", "synthetic.size must be in [64, 512] for texture", "synthetic.size")
+    period = float(spec.get("period", 4.0))
+    seed = int(spec.get("seed", 0))
+    ss = 4
+    X, Y = _coords(size, ss)
+    rng = np.random.default_rng(seed)
+    nb = (size + 31) // 32
+    phi = rng.uniform(0, np.pi, (nb, nb))
+    bx = np.clip((X + 0.5).astype(int) // 32, 0, nb - 1)
+    by = np.clip((Y + 0.5).astype(int) // 32, 0, nb - 1)
+    ph = phi[by, bx]
+    grating = 0.5 + 0.4 * np.sin(2 * np.pi * (X * np.cos(ph) + Y * np.sin(ph)) / period)
+    half = size / 2
+    left = X < half - 0.5
+    cx, cy, r = 0.75 * size, 0.5 * size, size / 8
+    disc = (X - cx) ** 2 + (Y - cy) ** 2 <= r * r
+    v = np.where(left, grating, np.where(disc, 0.7, 0.3))
+    img = v.reshape(size, ss, size, ss).mean(axis=(1, 3))
+    xs, ys = np.meshgrid(np.arange(size), np.arange(size))
+    gt = np.zeros((size, size), bool)
+    gt[:, int(half) - 1] = True                                  # last textured column
+    gt |= _boundary((xs - cx) ** 2 + (ys - cy) ** 2 <= r * r)
+    u8 = np.clip(np.round(img * 255.0), 0, 255).astype(np.uint8)
+    meta = dict(kind="texture", size=size, period=period, seed=seed,
+                default_pixel=[int(size * 0.25), int(size * 0.5)])
+    return np.repeat(u8[:, :, None], 3, axis=2), [gt], meta
+
+
 def make(spec: dict):
     kind = spec.get("kind", "step")
     if kind not in KINDS:
         raise ApiError("bad_param", f"synthetic.kind must be one of {KINDS}", "synthetic.kind")
     if kind == "grain":
         return _make_grain(spec)
+    if kind == "texture":
+        return _make_texture(spec)
     size = int(spec.get("size", 128))
     if not 32 <= size <= 512:
         raise ApiError("bad_param", "synthetic.size must be in [32, 512]", "synthetic.size")

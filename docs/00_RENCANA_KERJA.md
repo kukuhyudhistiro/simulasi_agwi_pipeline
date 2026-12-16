@@ -54,8 +54,8 @@ Dicek dengan `methods_v2.py` di Python native:
 | T3 | **Numba tidak ada di Pyodide.** `methods_v2` tetap bisa di-import (ada fallback), tetapi loop per piksel murni Python: 40×40 piksel = 1.9 dtk native, jadi 481×321 ≈ 3 menit native, lebih lama di WebAssembly | masalah kinerja | perlu port numpy tervektor (lihat §3) |
 | T4 | Konvensi sumbu: di `_agwi_svc`, `x` = offset **baris** (θ = 0 → carrier vertikal), di GWi statis `x` = offset kolom. Maksimum 8 orientasi tetap sama (A-GWi tanpa adaptasi f = 0.25, σ = 2.24 vs GWi λ = 4: max\|Δ\| = 1.3e-15), tetapi peta per-θ dan label θ* berbeda θ → 90° − θ | catatan | label θ di UI mengikuti kode, ada catatan "naskah vs kode" |
 | T5 | Massa envelope "88 % di f_max, 11 % di f_min" (§3.3.2) **belum bisa saya reproduksi**: jumlah envelope dalam jendela 7×7 dibanding integral penuh memberi ≈ 23 % di f_min dan ≈ 100 % di f_max. Tidak ada skrip di repo yang menghitungnya | perlu konfirmasi | UI menampilkan nilai hitungan + catatan; perlu definisi yang dipakai penulis |
-| T6 | **Canny**: Tabel 3 dan README menyebut gradient magnitude Gaussian σ = 1.4 (`run_canny_gm`), tetapi `run_experiment.py` memanggil `run_method("Canny")` → `run_canny_soft` (sapuan histeresis 25 level) | perlu konfirmasi | menentukan baseline Canny di halaman Perbandingan |
-| T7 | **Phase Congruency**: Tabel 3 min wavelength 3, kode `run_pc` default 6 | perlu konfirmasi | idem |
+| T6 | **Canny**: Tabel 3 dan README menyebut gradient magnitude Gaussian σ = 1.4 (`run_canny_gm`), tetapi `run_experiment.py` memanggil `run_method("Canny")` → `run_canny_soft` (sapuan histeresis 25 level) | **terjawab (§5f)**: angka Tabel 5 (0.533/0.562/0.493) = `run_canny_gm` pada 200 citra; `run_canny_soft` memberi 0.430 | menentukan baseline Canny di halaman Perbandingan |
+| T7 | **Phase Congruency**: Tabel 3 min wavelength 3, kode `run_pc` default 6 | **terjawab (§5f)**: angka Tabel 5 = λ_min 6; λ_min 3 memberi ODS 0.509 | naskah perlu dikoreksi (Tabel 3 atau Tabel 5–7) |
 | T8 | Median ρ_L: teks 0.091, Gbr. 5 0.087, Gbr. 7 0.096 (kemungkinan subset berbeda) | catatan | UI hanya menampilkan median citra ini |
 | T9 | Nomor persamaan di Algoritma 1 bergeser satu dari teks (mis. baris 5 σ_x merujuk Pers. 7, di teks Pers. 8) | catatan | UI memakai nomor di teks |
 | T10 | Protokol Paper 2 berbeda dari Paper 1: KDTree + greedy per anotator, peta disimpan `(norm*255).astype(uint8)` (dipotong, bukan dibulatkan), praproses `cv2.equalizeHist` (Paper 1: PIL), GWi/GWC k = 7, λ = 4, BORDER_REFLECT, tanpa ODPS | catatan | `lga/evaluate_v2.py` dipakai untuk Stage 7, bukan `rev/evaluate.py` |
@@ -96,11 +96,11 @@ Diukur di Langkah 1 sebelum yang lain dibangun.
 | Citra | Dipakai naskah | Sumber | Status |
 |---|---|---|---|
 | BSDS500 3063, 29030 + GT semua anotator | Gbr. 8, 10 | bundle proyek pertama (PNG hasil decode libjpeg-turbo) | siap dipakai ulang |
-| BSDS500 128035, 35049 + GT | Gbr. 8 | arsip resmi `BSR_bsds500.tgz`, lewat `import_bsds.py` | perlu unduh |
-| UDED 04-0896x4, 05-WIREFRAME-2, 28-img_043_SRF_2_HR + GT | Gbr. 9, 10 | dataset UDED (repo GitHub publik) | perlu unduh, cek lisensi tiap citra |
+| BSDS500 128035, 35049 + GT | Gbr. 8 | arsip resmi `BSR_bsds500.tgz` (SHA-256 cocok), `tools/import_bsds.py` | ✓ dibundel (5 anotator masing-masing) |
+| UDED 04-0896x4, 05-WIREFRAME-2, 28-img_043_SRF_2_HR + GT | Gbr. 9 | `xavysp/UDED@392e215` (MIT; README: riset dan akademik; asal DIV2K, Wireframe, Urban100), `tools/import_uded.py` | ✓ dibundel, PNG asli tanpa diubah |
 | jagung3 + GT | aplikasi hilir (§6) | bundle proyek pertama | siap |
-| beberapa citra `corn_dataset/UV` dan `NONUV` | aplikasi hilir (§5.8, §6) | data penulis | tanpa GT; perlu izin |
-| sintetis (tepi tangga, tekstur padat vs homogen) | – | `synthetic.py` proyek pertama + pola baru yang memancing ρ_L tinggi | dibuat |
+| `corn_dataset` UV (1), UV (2), NONUV (1), NONUV (2) | aplikasi hilir (§6) | data penulis (izin D4), `tools/import_corn.py` | ✓ dibundel, tanpa GT |
+| sintetis (tepi tangga, batang, ridge, cakram, nampan butir, **tekstur padat vs homogen**) | – | `synthetic.py`; jenis baru `texture`: kisi rapat di kiri (median f₀ 0.195), bidang rata + cakram di kanan (f₀ = f_min) | ✓ |
 
 Semua JPEG disimpan sebagai PNG hasil decode native (lihat catatan Pyodide/libjpeg di proyek pertama).
 
@@ -223,6 +223,35 @@ Catatan teknis: di Pyodide (wasm32) `np.repeat` menolak jumlah ulangan int64; `e
 | `pytest` native | 82 lulus, 1 dilewati (baru: `test_stage7.py`) |
 | `npm run check:pyodide` | 57 lulus, 26 dilewati (Numba) |
 | Browser | 5 frame Stage 7 tampil, badge ✓ 2 cek evaluate_v2, kurva selesai di latar belakang, konsol bersih |
+
+## 5f. Hasil Langkah 6 (Perbandingan & Ablasi, 16 Des 2026)
+
+| Bagian | Isi |
+|---|---|
+| `agwi/compare.py` | 34 entri: 6 metode Tabel 5 (+ `canny_soft` dan PC λ_min 6 sebagai pembanding T6/T7), 7 varian Tabel 8 + 11 varian lain `run_ablation.py`, 8 sel grid Tabel 4. Peta = `save_magnitude_png` (min-max, dipotong ke uint8). Entri berkonfigurasi sama dihitung sekali (A0 = GWi, A1 = A-GWi = grid 0.05/25, A5 k_s 5 = grid 0.05/5) |
+| Op API | `compare_maps` (peta 8-bit + cek SHA-256 terhadap peta native), `compare_curves` (tersimpan, gabungan BSDS, atau live bertahap), `compare_eval` (TP/FP/FN pada t), `compare_verify` (hitung ulang 99 threshold dan bandingkan dengan native) |
+| `tools/precompute_compare.py` | Hitungan 99 threshold semua entri untuk sampel ber-GT; A-GWi dari `methods_v2.run_agwi` **dengan Numba** (rujukan), sehingga badge di browser membandingkan `agwi.vec` Pyodide dengan loop asli |
+| Halaman | Kelompok Metode / Ablasi / Grid; cakupan citra ini atau gabungan BSDS; peta, kurva PR, detail TP/FP/FN, tabel simulasi, tabel naskah (Tabel 5–7, 8, 4 disalin), F per citra |
+| Sampel | BSDS 128035, 35049 (`import_bsds.py`, decode `cv2.imread` = Pillow), UDED ×3 (`import_uded.py`), jagung UV/NONUV ×4 (`import_corn.py`), sintetis `texture` |
+| Cakupan gabungan | Mengikuti dataset citra terpilih: BSDS500 (4 citra, vs Tabel 5) atau UDED (3 citra, vs Tabel 6); hitungan dijumlah per threshold seperti ODS dataset |
+| Uji | native 110 lulus / 8 dilewati; Pyodide `test_compare.py` 7 lulus / 1 dilewati (tes Numba). Peta live Pyodide = peta native (SHA-256) untuk semua entri yang dicek |
+| Perbaikan | `methods_v2` meng-import phasepack sekali saat modul dimuat; di browser itu terjadi sebelum scipy dimuat, sehingga `HAS_PHASEPACK` = False. `compare._ensure_phasepack` meng-import ulang saat PC diminta |
+| Tabel 5 penuh | `tools/reproduce_table5.py` pada 200 citra test BSDS500 (8 entri, jalur rujukan, 116 menit, `docs/data/table5_reproduction.json`). Lihat tabel di bawah |
+
+**Reproduksi Tabel 5 (BSDS500 test, 200 citra; ODS / OIS / AP):**
+
+| Entri | Simulasi (jalur rujukan) | Naskah Tabel 5 | Cocok |
+|---|---|---|---|
+| Canny `run_canny_gm` | 0.5330 / 0.5619 / 0.4925 | 0.533 / 0.562 / 0.493 | ✓ |
+| Canny `run_canny_soft` | 0.4298 / 0.4302 / 0.2793 | – | (bukan Tabel 5) |
+| Sobel | 0.4636 / 0.5036 / 0.4056 | 0.464 / 0.503 / 0.406 | ✓ |
+| PC λ_min 3 (Tabel 3) | 0.5087 / 0.5227 / 0.4503 | 0.524 / 0.542 / 0.417 | ✗ |
+| PC λ_min 6 (default `run_pc`) | 0.5242 / 0.5422 / 0.4169 | 0.524 / 0.542 / 0.417 | ✓ |
+| GWC | 0.3966 / 0.4650 / 0.2768 | 0.397 / 0.465 / 0.277 | ✓ |
+| GWi | 0.4171 / 0.4713 / 0.3197 | 0.417 / 0.471 / 0.320 | ✓ |
+| A-GWi | 0.5342 / 0.5659 / 0.4855 | 0.534 / 0.566 / 0.485 | ✓ |
+
+Kesimpulan T6/T7: (T6) Canny Tabel 5 = `run_canny_gm`, sesuai D2. (T7) Angka PC Tabel 5 dihitung dengan λ_min 6, bukan 3 seperti tertulis di Tabel 3. Aplikasi tetap memakai λ_min 3 sesuai D2 dan menampilkan λ_min 6 sebagai baris pembanding; yang perlu dikoreksi adalah naskah (Tabel 3 → 6) atau angka Tabel 5–7, menunggu keputusan penulis. Preprocessing dari RGB hasil decode = `methods_v2.preprocess(path)` untuk semua 200 citra.
 
 ## 6. Keputusan
 

@@ -32,7 +32,7 @@ export default function ImageSource({ spec, setSpec, image, samples }) {
       {mode === 'sample' && samples && (
         <div className="synrow">
           <select aria-label={t('img.sample')} value={spec.sample ?? 'jagung3'} onChange={(e) => setSpec({ sample: e.target.value })}>
-            {['demo', 'bsds500'].map((g) => {
+            {['demo', 'bsds500', 'uded', 'corn'].map((g) => {
               const items = Object.entries(samples).filter(([, s]) => (s.group ?? 'demo') === g)
               return items.length > 0 && (
                 <optgroup key={g} label={t(`img.group_${g}`)}>
@@ -46,9 +46,9 @@ export default function ImageSource({ spec, setSpec, image, samples }) {
       {mode === 'synthetic' && (
         <div className="synrow">
           <select value={syn.kind} onChange={(e) => setSyn({ ...syn, kind: e.target.value })}>
-            {['grain', 'step', 'bar', 'ridge', 'disc'].map((k) => <option key={k} value={k}>{t(`img.kind_${k}`)}</option>)}
+            {['grain', 'texture', 'step', 'bar', 'ridge', 'disc'].map((k) => <option key={k} value={k}>{t(`img.kind_${k}`)}</option>)}
           </select>
-          {!['disc', 'grain'].includes(syn.kind) && (
+          {!['disc', 'grain', 'texture'].includes(syn.kind) && (
             <label>{t('img.angle')} <select value={syn.angle_deg} onChange={(e) => setSyn({ ...syn, angle_deg: Number(e.target.value) })}>
               {[0, 22.5, 45, 67.5, 90, 30].map((a) => <option key={a} value={a}>{a}°</option>)}</select></label>
           )}
@@ -65,7 +65,9 @@ export default function ImageSource({ spec, setSpec, image, samples }) {
             </>
           ) : (
             <>
-              <label>{t('img.noise')} <input type="number" min={0} max={0.3} step={0.01} value={syn.noise} onChange={(e) => setSyn({ ...syn, noise: Number(e.target.value) })} /></label>
+              {syn.kind === 'texture'
+                ? <label>Seed <input type="number" min={0} step={1} value={syn.seed} onChange={(e) => setSyn({ ...syn, seed: Number(e.target.value) })} /></label>
+                : <label>{t('img.noise')} <input type="number" min={0} max={0.3} step={0.01} value={syn.noise} onChange={(e) => setSyn({ ...syn, noise: Number(e.target.value) })} /></label>}
               <label>{t('img.size')} <select value={syn.size} onChange={(e) => setSyn({ ...syn, size: Number(e.target.value) })}>
                 {[64, 96, 128, 192, 256].map((s) => <option key={s}>{s}</option>)}</select></label>
             </>
@@ -74,6 +76,10 @@ export default function ImageSource({ spec, setSpec, image, samples }) {
           <button className="primary" onClick={() => {
             if (syn.kind === 'grain') {
               setSpec({ synthetic: { kind: 'grain', n: syn.n, seed: syn.seed, shadow: syn.shadow, gt: syn.gt } })
+              return
+            }
+            if (syn.kind === 'texture') {
+              setSpec({ synthetic: { kind: 'texture', size: Math.max(64, syn.size), seed: syn.seed } })
               return
             }
             const s = { kind: syn.kind, size: syn.size, noise: syn.noise, angle_deg: syn.angle_deg }

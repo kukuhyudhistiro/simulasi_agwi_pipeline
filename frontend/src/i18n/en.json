@@ -8,7 +8,8 @@
   },
   "nav": {
     "pipeline": "Pipeline",
-    "about": "About"
+    "about": "About",
+    "compare": "Comparison & Ablation"
   },
   "stage": {
     "s1": "Preprocessing",
@@ -51,7 +52,9 @@
   "about": {
     "title": "About this simulation",
     "body": "This app runs the A-GWi pipeline stage by stage. Each stage shows the formulas of the paper, the resulting maps, a numerical trace for one pixel, and the Python code that actually runs. The numbers come from the reference scripts methods_v2.py and evaluate_v2.py of the localgradientactivity- repository (commit ed5ce90), run in the browser with Pyodide. The per-pixel convolution uses a vectorized form of _agwi_svc (Numba is not available in Pyodide) that is bit-identical to the original.",
-    "sources": "Sources"
+    "sources": "Sources",
+    "compare": "The Comparison & Ablation page computes the 6 methods of Table 5, the ablation variants of Table 8 and the Table 4 grid on the chosen image, checks the maps against the native maps (SHA-256), and shows the manuscript's numbers next to them. PR curves of the bundled samples come from a native precomputation that can be recomputed in the browser.",
+    "samples": "Samples: BSDS500 (official BSR archive, Arbeláez et al.), UDED (github.com/xavysp/UDED, Soria et al., ICCVW 2023; MIT, for research and academic use; images originate from DIV2K, Wireframe and Urban100), the author's maize photos, and synthetic images."
   },
   "frame": {
     "rgb": "RGB image",
@@ -185,10 +188,13 @@
     "contact_px": "contact-line pixels",
     "grain_note": "Port of synthetic_tray (ptbm_v2.py), 480×360; same seed → same image.",
     "group_demo": "Demo",
-    "group_bsds500": "BSDS500 test (Figures 8 and 10 of the paper)",
+    "group_bsds500": "BSDS500 test (manuscript Figures 8 and 10)",
     "annotators": "annotators",
     "jpeg_badge": "JPEG: decoder may differ",
-    "jpeg_note": "JPEG is decoded by OpenCV in the browser (Pyodide build); native OpenCV may use another JPEG library, so pixels and numbers can differ slightly. For identical numbers, upload a PNG."
+    "jpeg_note": "JPEG is decoded by OpenCV in the browser (Pyodide build); native OpenCV may use another JPEG library, so pixels and numbers can differ slightly. For identical numbers, upload a PNG.",
+    "group_uded": "UDED (manuscript Figure 9)",
+    "group_corn": "Maize UV/NONUV (downstream application, no GT)",
+    "kind_texture": "Dense vs homogeneous texture (high ρ_L)"
   },
   "status": {
     "runtime": "Loading Pyodide (Python in the browser)",
@@ -230,5 +236,63 @@
     "image": "Image",
     "provenance": "Code source",
     "compute": "compute time"
+  },
+  "cmp": {
+    "group": "Group",
+    "group_method": "Methods (Tables 5–7)",
+    "group_ablation": "Ablation (Table 8)",
+    "group_grid": "Parameter grid (Table 4)",
+    "group_note_method": "The six methods of Table 3 with the same preprocessing, border, thinning and threshold sweep. Canny = run_canny_gm and PC λ_min = 3 as in Table 3. Rows marked * are the variants the public code calls (run_canny_soft; run_pc default λ_min 6). Reproduction on the 200 BSDS500 test images: Canny GM, Sobel, GWC, GWi and A-GWi equal Table 5 to 3 decimals; the PC numbers of Table 5 (0.524/0.542/0.417) come from λ_min 6 (0.524/0.542/0.417), while λ_min 3 gives 0.509/0.523/0.450.",
+    "group_note_ablation": "Variants of Table 8 (main finding of Section 5.3: with Table 2, 92.8 % of pixels get f₀ within 1 % of f_min, so A-GWi is almost a static kernel at f_min). Rows marked * are other variants of run_ablation.py, not in Table 8.",
+    "group_note_grid": "The parameter verification grid of Table 4 (f_min × k_s). The manuscript computed it on the BSDS500 validation split (100 images); here on the chosen image.",
+    "scope": "Scope",
+    "scope_image": "This image",
+    "scope_set": "Pooled {ds} ({n} images)",
+    "scope_image_note": "This image only, 99 thresholds; counts from the native precomputation (evaluate_v2, A-GWi with Numba).",
+    "scope_live_note": "This image only, 99 thresholds, computed live in this runtime.",
+    "scope_set_note": "Pooled {n} bundled {ds} images (counts summed per threshold, like dataset ODS). Not the manuscript's numbers (BSDS500: 200 images, UDED: 30 images).",
+    "maps_native": "maps identical to native",
+    "live_progress": "Computing PR curves",
+    "methods": "Entries shown",
+    "maps_title": "Edge maps",
+    "maps_hint": "8-bit PNG as in the runners (min-max, truncated), shown inverted. Click for details.",
+    "input": "Input",
+    "union": "union",
+    "pr_title": "Precision–recall curves",
+    "pr_aria": "Precision-recall curves of the selected entries",
+    "no_gt": "This image has no ground truth, so no PR curve can be computed.",
+    "map": "Edge map (inverted)",
+    "same_map": "same configuration as another entry, map reused",
+    "overlay": "TP/FP/FN at",
+    "verify": "Verify counts in the browser",
+    "verifying": "Recomputing 99 thresholds…",
+    "verify_ok": "99×4 counts identical to native",
+    "verify_diff": "max. difference",
+    "verify_hint": "Recomputes this entry's curve in this runtime and compares it with the native counts the chart uses.",
+    "method": "Method",
+    "variant": "Variant",
+    "setting": "Setting",
+    "diff": "Difference",
+    "std_f": "SD of per-image F",
+    "tab_sim": "Simulation",
+    "tab_paper_method": "Manuscript (Tables 5–7)",
+    "tab_paper_ablation": "Manuscript (Table 8)",
+    "tab_paper_grid": "Manuscript (Table 4)",
+    "tab_per_image": "Per image",
+    "sim_note": "ODS: best F at one threshold for all images. OIS: counts pooled with each image at its best threshold. AP: area under the PR curve with precision made monotone (evaluate_v2.interpolated_ap). Bold: best per column.",
+    "paper_source": "Copied from the manuscript, not computed by the app.",
+    "t7_head": "vs A-GWi (Table 7)",
+    "effect_large": "large",
+    "effect_medium": "medium",
+    "effect_small": "small",
+    "effect_negligible": "negligible",
+    "effect_ns": "not significant",
+    "paper_notes_method": "95 % CI from 2,000 bootstrap resamples over images. Table 7: median per-image F difference (A-GWi − method) at the ODS threshold, Wilcoxon test, δ = Cliff delta. Bold: best per column.",
+    "paper_source8": "Table 8 of the manuscript: BSDS500 test, 200 images. Copied, not computed by the app.",
+    "paper_notes_ablation": "p from the Wilcoxon test against the full A-GWi. The static kernel at f_min (0.535) does not differ significantly from A-GWi (0.534, p = 0.35).",
+    "paper_source4": "Table 4 of the manuscript: BSDS500 validation split, 100 images. Copied, not computed by the app.",
+    "paper_notes_grid": "† the setting used in the manuscript (Table 2). Difference f_min 0.05 vs 0.08 = 0.002, standard error ≈ 0.012.",
+    "per_image_note": "Best F of each image (per-image OIS). Bold: best per image.",
+    "per_image_need_set": "Choose the pooled BSDS500 scope to see per-image values."
   }
 }

@@ -3,6 +3,7 @@ import { useI18n } from './i18n/I18nContext.jsx'
 import PipelinePage from './pages/PipelinePage.jsx'
 import { usePipeline } from './hooks/usePipeline.js'
 import AboutPage from './pages/AboutPage.jsx'
+import ComparePage from './pages/ComparePage.jsx'
 import ErrorBoundary from './components/ErrorBoundary.jsx'
 import { useTheme } from './theme/ThemeContext.jsx'
 
@@ -20,7 +21,7 @@ export default function App() {
           <span className="muted">{t('app.subtitle')}</span>
         </div>
         <nav className="tabs">
-          {['pipeline', 'about'].map((p) => (
+          {['pipeline', 'compare', 'about'].map((p) => (
             <button key={p} className={page === p ? 'active' : ''} onClick={() => setPage(p)}>
               {t(`nav.${p}`)}
             </button>
@@ -41,7 +42,7 @@ export default function App() {
           ))}
         </div>
       </header>
-      <main><ErrorBoundary name={page} resetKey={page}>{page === 'pipeline' ? <PipelinePage pl={pl} /> : <AboutPage />}</ErrorBoundary></main>
+      <main><ErrorBoundary name={page} resetKey={page}>{page === 'pipeline' ? <PipelinePage pl={pl} /> : page === 'compare' ? <ComparePage pl={pl} /> : <AboutPage />}</ErrorBoundary></main>
     </div>
   )
 }

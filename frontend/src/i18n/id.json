@@ -8,7 +8,8 @@
   },
   "nav": {
     "pipeline": "Pipeline",
-    "about": "Tentang"
+    "about": "Tentang",
+    "compare": "Perbandingan & Ablasi"
   },
   "stage": {
     "s1": "Preprocessing",
@@ -51,7 +52,9 @@
   "about": {
     "title": "Tentang simulasi ini",
     "body": "Aplikasi ini menjalankan pipeline A-GWi tahap demi tahap. Setiap stage menampilkan formula dari naskah, peta hasil, trace angka untuk satu piksel, dan kode Python yang benar-benar dijalankan. Angka dihitung oleh skrip rujukan methods_v2.py dan evaluate_v2.py dari repositori localgradientactivity- (commit ed5ce90), yang dijalankan di browser dengan Pyodide. Konvolusi per piksel memakai bentuk ter-vektorisasi dari _agwi_svc (Numba tidak tersedia di Pyodide) yang identik bit dengan fungsi aslinya.",
-    "sources": "Sumber"
+    "sources": "Sumber",
+    "compare": "Halaman Perbandingan & Ablasi menghitung 6 metode Tabel 5, varian ablasi Tabel 8, dan grid Tabel 4 pada citra terpilih, membandingkan petanya dengan peta native (SHA-256), dan menampilkan angka naskah di sebelahnya. Kurva PR sampel bawaan diambil dari pra-komputasi native yang bisa dihitung ulang di browser.",
+    "samples": "Sampel: BSDS500 (arsip resmi BSR, Arbeláez dkk.), UDED (github.com/xavysp/UDED, Soria dkk., ICCVW 2023; MIT, untuk riset dan akademik; citra berasal dari DIV2K, Wireframe, dan Urban100), foto jagung milik penulis, dan citra sintetis."
   },
   "frame": {
     "rgb": "Citra RGB",
@@ -188,7 +191,10 @@
     "group_bsds500": "BSDS500 test (Gambar 8 dan 10 naskah)",
     "annotators": "anotator",
     "jpeg_badge": "JPEG: dekoder bisa berbeda",
-    "jpeg_note": "JPEG didekode OpenCV di browser (build Pyodide); OpenCV native bisa memakai pustaka JPEG lain, sehingga piksel dan angkanya bisa sedikit berbeda. Untuk angka yang identik, unggah PNG."
+    "jpeg_note": "JPEG didekode OpenCV di browser (build Pyodide); OpenCV native bisa memakai pustaka JPEG lain, sehingga piksel dan angkanya bisa sedikit berbeda. Untuk angka yang identik, unggah PNG.",
+    "group_uded": "UDED (Gambar 9 naskah)",
+    "group_corn": "Jagung UV/NONUV (aplikasi hilir, tanpa GT)",
+    "kind_texture": "Tekstur padat vs homogen (ρ_L tinggi)"
   },
   "status": {
     "runtime": "Memuat Pyodide (Python di browser)",
@@ -230,5 +236,63 @@
     "image": "Citra",
     "provenance": "Sumber kode",
     "compute": "waktu hitung"
+  },
+  "cmp": {
+    "group": "Kelompok",
+    "group_method": "Metode (Tabel 5–7)",
+    "group_ablation": "Ablasi (Tabel 8)",
+    "group_grid": "Grid parameter (Tabel 4)",
+    "group_note_method": "Enam metode Tabel 3 dengan preprocessing, border, thinning, dan sapuan threshold yang sama. Canny = run_canny_gm dan PC λ_min = 3 seperti Tabel 3. Baris bertanda * adalah varian yang dipanggil kode publik (run_canny_soft; run_pc default λ_min 6). Reproduksi 200 citra test BSDS500: Canny GM, Sobel, GWC, GWi, dan A-GWi sama dengan Tabel 5 sampai 3 desimal; angka PC di Tabel 5 (0.524/0.542/0.417) berasal dari λ_min 6 (0.524/0.542/0.417), sedangkan λ_min 3 memberi 0.509/0.523/0.450.",
+    "group_note_ablation": "Varian Tabel 8 (temuan utama §5.3: dengan Tabel 2, 92.8 % piksel mendapat f₀ dalam 1 % dari f_min, sehingga A-GWi hampir sama dengan kernel statis di f_min). Baris bertanda * adalah varian lain dari run_ablation.py, tidak ada di Tabel 8.",
+    "group_note_grid": "Grid verifikasi parameter Tabel 4 (f_min × k_s). Naskah menghitungnya pada split validasi BSDS500 (100 citra); di sini pada citra terpilih.",
+    "scope": "Cakupan",
+    "scope_image": "Citra ini",
+    "scope_set": "Gabungan {ds} ({n} citra)",
+    "scope_image_note": "Citra ini saja, 99 threshold; hitungan dari pra-komputasi native (evaluate_v2, A-GWi dengan Numba).",
+    "scope_live_note": "Citra ini saja, 99 threshold, dihitung langsung di runtime ini.",
+    "scope_set_note": "Gabungan {n} citra {ds} yang dibundel (hitungan dijumlah per threshold, seperti ODS dataset). Bukan angka naskah (BSDS500: 200 citra, UDED: 30 citra).",
+    "maps_native": "peta identik dengan native",
+    "live_progress": "Menghitung kurva PR",
+    "methods": "Entri yang ditampilkan",
+    "maps_title": "Peta tepi",
+    "maps_hint": "PNG 8-bit seperti di runner (min-max, dipotong), ditampilkan terbalik. Klik untuk detail.",
+    "input": "Input",
+    "union": "gabungan",
+    "pr_title": "Kurva precision–recall",
+    "pr_aria": "Kurva precision-recall entri yang dipilih",
+    "no_gt": "Citra ini tidak punya GT, jadi kurva PR tidak bisa dihitung.",
+    "map": "Peta tepi (dibalik)",
+    "same_map": "konfigurasi sama dengan entri lain, peta dipakai ulang",
+    "overlay": "TP/FP/FN pada",
+    "verify": "Verifikasi hitungan di browser",
+    "verifying": "Menghitung ulang 99 threshold…",
+    "verify_ok": "99×4 hitungan identik dengan native",
+    "verify_diff": "selisih maks.",
+    "verify_hint": "Menghitung ulang kurva entri ini di runtime ini lalu membandingkannya dengan hitungan native yang dipakai grafik.",
+    "method": "Metode",
+    "variant": "Varian",
+    "setting": "Setelan",
+    "diff": "Selisih",
+    "std_f": "SD F per citra",
+    "tab_sim": "Hasil simulasi",
+    "tab_paper_method": "Naskah (Tabel 5–7)",
+    "tab_paper_ablation": "Naskah (Tabel 8)",
+    "tab_paper_grid": "Naskah (Tabel 4)",
+    "tab_per_image": "Per citra",
+    "sim_note": "ODS: F terbaik pada satu threshold untuk semua citra. OIS: hitungan dijumlah dengan threshold terbaik tiap citra. AP: luas di bawah kurva PR dengan precision dibuat monoton (evaluate_v2.interpolated_ap). Tebal: terbaik per kolom.",
+    "paper_source": "Angka disalin dari naskah, tidak dihitung aplikasi.",
+    "t7_head": "vs A-GWi (Tabel 7)",
+    "effect_large": "besar",
+    "effect_medium": "sedang",
+    "effect_small": "kecil",
+    "effect_negligible": "sangat kecil",
+    "effect_ns": "tidak signifikan",
+    "paper_notes_method": "CI 95 % dari 2.000 resampling bootstrap atas citra. Tabel 7: median selisih F per citra (A-GWi − metode) pada threshold ODS, uji Wilcoxon, δ = Cliff delta. Tebal: terbaik per kolom.",
+    "paper_source8": "Tabel 8 naskah: BSDS500 test, 200 citra. Angka disalin, tidak dihitung aplikasi.",
+    "paper_notes_ablation": "p dari uji Wilcoxon terhadap A-GWi penuh. Kernel statis di f_min (0.535) tidak berbeda nyata dari A-GWi (0.534, p = 0.35).",
+    "paper_source4": "Tabel 4 naskah: split validasi BSDS500, 100 citra. Angka disalin, tidak dihitung aplikasi.",
+    "paper_notes_grid": "† setelan yang dipakai naskah (Tabel 2). Selisih f_min 0.05 vs 0.08 = 0.002, galat baku ≈ 0.012.",
+    "per_image_note": "F terbaik tiap citra (OIS per citra). Tebal: terbaik per citra.",
+    "per_image_need_set": "Pilih cakupan gabungan BSDS500 untuk melihat nilai per citra."
   }
 }
