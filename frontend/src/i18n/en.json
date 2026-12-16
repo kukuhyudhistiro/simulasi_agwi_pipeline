@@ -78,7 +78,12 @@
     "abs": "Magnitude |R_θ|",
     "max": "Max pooling",
     "argmax": "Winning orientation",
-    "normalize": "Min-max → E_norm"
+    "normalize": "Min-max → E_norm",
+    "quantize": "Save & read 8-bit PNG",
+    "threshold": "Threshold",
+    "thin": "Thinning",
+    "match": "Matching + P/R/F",
+    "curve": "PR curve"
   },
   "visual": {
     "computing": "Computing…",
@@ -113,7 +118,16 @@
     "window_note": "The running sum is computed in the browser from Python values; the official R_θ comes from agwi.vec (identical to _agwi_svc).",
     "wheel_pixel": "|R_θ| at the selected pixel",
     "argmax_title": "θ* (colour) × E (brightness)",
-    "argmax_note": "θ* = first argmax (same as the m > max_mag condition in _agwi_svc). Mind the axis convention: θ* = 0° means a horizontal edge."
+    "argmax_note": "θ* = first argmax (same as the m > max_mag condition in _agwi_svc). Mind the axis convention: θ* = 0° means a horizontal edge.",
+    "match_title": "TP (green), FP (red), missed GT (blue)",
+    "to_ods": "Go to best t",
+    "ods_f": "best F",
+    "ods_pending": "Computing the 99-threshold PR curve in the background…",
+    "u8_levels": "gray levels used",
+    "floor_loss": "max. loss from uint8 truncation",
+    "curve_note": "Single-image ODS and OIS are always equal; in the paper both aggregate the whole test set.",
+    "thr_hint": "The paper's t is the dataset ODS threshold; here t can be moved.",
+    "fidelity_eval": "identical to evaluate_v2"
   },
   "trace": {
     "pixel": "Pixel",

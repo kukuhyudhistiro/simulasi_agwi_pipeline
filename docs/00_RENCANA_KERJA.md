@@ -203,6 +203,27 @@ Ditampilkan di Stage 4 dan catatan Pers. (10).
 | `npm run check:pyodide` | 49 lulus, 26 dilewati (Numba) |
 | Browser | Stage 4 (4 frame), 5 (2 frame), 6 (4 frame) tampil; badge ✓ Stage 5–6; θ awal = orientasi pemenang di piksel |
 
+## 5e. Hasil Langkah 5 (Stage 7, 16 Des 2026)
+
+| Bagian | Isi |
+|---|---|
+| Stage 7 `final` | P2.1 simpan/baca PNG 8-bit (`save_magnitude_png` → `load_pred_png`, lewat file PNG sungguhan), P2.2 threshold + `sk_thin`, P2.3 matching greedy per anotator, F2.15–F2.17 R/P/F pada t terpilih. Frame: PNG 8-bit, threshold, penipisan, matching TP/FP/FN, kurva PR |
+| Kurva PR (F2.18–F2.19) | 99 threshold, dihitung bertahap (4 threshold per permintaan, prioritas rendah) lalu `evaluate_v2.aggregate` → F terbaik, AP, OIS. Penanda ▲ ODS di slider dan tombol "ke t terbaik" |
+| `agwi/evalfast.py` | Bentuk cepat `match_single_annotator`: pasangan kandidat dan jarak dibuat ter-vektorisasi dengan urutan yang sama, `np.argsort` atas array biaya yang identik, loop greedy tidak diubah. Native 99 threshold: 16 s → 6 s; Pyodide ≈ 17 s. Cek runtime: hitungan (cntR, sumR, cntP, sumP) pada t terpilih == `evaluate_v2.evaluate_threshold`; tes: identik di semua 99 threshold (BSDS 3063, 6 anotator) |
+| Trace per piksel | P2.1 nilai uint8, P2.2 biner/tipis, P2.3 TP/FP/FN piksel itu, F2.15–F2.17 |
+
+Contoh (Tabel 2 naskah): jagung3 F terbaik 0.6699 pada t = 0.41, AP 0.6709; bsds500_3063 F 0.6664 pada t = 0.34, AP 0.6859.
+Angka satu citra, bukan ODS/OIS/AP dataset di naskah.
+
+Catatan teknis: di Pyodide (wasm32) `np.repeat` menolak jumlah ulangan int64; `evalfast` memakai `np.intp`.
+`npm run check:pyodide -- <berkas tes> [opsi pytest]` kini bisa menjalankan sebagian tes.
+
+| Uji | Hasil |
+|---|---|
+| `pytest` native | 82 lulus, 1 dilewati (baru: `test_stage7.py`) |
+| `npm run check:pyodide` | 57 lulus, 26 dilewati (Numba) |
+| Browser | 5 frame Stage 7 tampil, badge ✓ 2 cek evaluate_v2, kurva selesai di latar belakang, konsol bersih |
+
 ## 6. Keputusan
 
 Diputuskan 16 Des 2026:

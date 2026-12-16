@@ -77,7 +77,40 @@ def build(ctx: dict, pixel, upto: int, p: dict) -> dict:
         _trace_s5(tr, ctx["s5"]["R"], x, y, p, r6)
     if upto >= 6:
         _trace_s6(tr, ctx["s6"], x, y, p, r6)
+    if upto >= 7:
+        _trace_s7(tr, ctx["s6"], ctx["s7"], x, y, p, r6)
     return tr.as_dict()
+
+
+def _trace_s7(tr, s6, s7, x, y, p, r6):
+    t = float(p["threshold"])
+    u8 = int(s7["u8"][y, x])
+    tr.step("P2.1", "uint8(255 * E_norm)", {"E_norm": r6(s6["E_norm"][y, x])}, u8, stage=7,
+            note={"id": "save_magnitude_png: dipotong (floor)", "en": "save_magnitude_png: truncated (floor)"})
+    tr.step("P2.1", "E_hat = uint8 / 255 (float32)", {"uint8": u8}, r6(s7["pred"][y, x]), stage=7)
+    tr.step("P2.2", "B_t = [E_hat >= t]", {"E_hat": r6(s7["pred"][y, x]), "t": t}, bool(s7["B"][y, x]), stage=7)
+    tr.step("P2.2", "thin(B_t)", {"B_t": bool(s7["B"][y, x])}, bool(s7["T"][y, x]), stage=7)
+    if "counts" not in s7:
+        tr.decide(bool(s7["T"][y, x]), {"id": "Citra tanpa GT: matching tidak dihitung.", "en": "Image without GT: no matching."})
+        return
+    md = s7["max_dist"]
+    if s7["T"][y, x]:
+        ok = bool(s7["tp"][y, x])
+        tr.step("P2.3", f"match within r = {md:.3f} px (greedy, per annotator)", {}, "TP" if ok else "FP", stage=7)
+    elif s7["gt_thin"][y, x]:
+        tr.step("P2.3", "GT pixel", {}, "matched" if s7["gt_hit"][y, x] else "FN (missed)", stage=7)
+    cr, sr, cp, sp = s7["counts"]
+    P_ = cp / max(sp, 1e-10)
+    R_ = cr / max(sr, 1e-10)
+    tr.step("F2.15", "R = cntR / sumR", {"cntR": cr, "sumR": sr}, r6(R_), stage=7)
+    tr.step("F2.16", "P = cntP / sumP", {"cntP": cp, "sumP": sp}, r6(P_), stage=7)
+    tr.step("F2.17", "F = 2PR / (P + R)", {"P": r6(P_), "R": r6(R_)}, r6(2 * P_ * R_ / max(P_ + R_, 1e-10)), stage=7)
+    if s7["T"][y, x]:
+        ok = bool(s7["tp"][y, x])
+        tr.decide(ok, {"id": f"Piksel ini ada di peta tipis dan {'cocok dengan GT (TP)' if ok else 'tidak cocok dengan GT mana pun (FP)'} pada t = {t}.",
+                       "en": f"This pixel is in the thinned map and {'matches a GT pixel (TP)' if ok else 'matches no GT pixel (FP)'} at t = {t}."})
+    else:
+        tr.decide(False, {"id": f"Piksel ini tidak ada di peta tipis pada t = {t}.", "en": f"This pixel is not in the thinned map at t = {t}."})
 
 
 def _deg(o, N):

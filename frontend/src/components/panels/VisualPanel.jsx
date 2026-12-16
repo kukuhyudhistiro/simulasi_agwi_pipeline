@@ -21,7 +21,7 @@ export default function VisualPanel({ pl, stage, frame, progress, playing, theta
         {checks.length > 0 && (
           <span className={`badge-fid ${failed.length ? 'bad' : 'ok'}`}
             title={checks.map((c) => `${c.pass ? '✓' : '✗'} ${c.check} (max |Δ| = ${c.max_abs_diff})`).join('\n')}>
-            {failed.length ? `✗ ${failed.length}/${checks.length}` : `✓ ${checks.length}`} {t('visual.fidelity')}
+            {failed.length ? `✗ ${failed.length}/${checks.length}` : `✓ ${checks.length}`} {t(stage.n === 7 ? 'visual.fidelity_eval' : 'visual.fidelity')}
           </span>
         )}
       </div>

@@ -55,10 +55,10 @@ def test_api_preprocess_and_trace():
     assert last["formula"] == "F2.2" and last["output"] == round(float(r["arrays"]["I_norm"][45, 120]), 6)
 
 
-def test_api_unimplemented_stage_is_an_error():
+def test_api_unknown_op_is_an_error():
     with pytest.raises(api.ApiError) as e:
-        api.dispatch("final", {"image": {"sample": "jagung3"}})
-    assert e.value.code == "not_implemented"
+        api.dispatch("odps", {"image": {"sample": "jagung3"}})
+    assert e.value.code == "unknown_op"
 
 
 def test_presets_resolve():

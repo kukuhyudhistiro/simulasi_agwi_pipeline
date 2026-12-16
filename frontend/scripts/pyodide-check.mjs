@@ -3,7 +3,7 @@
 // vendored lga/ code and agwi give the native numbers in WebAssembly
 // (tests/test_cross_runtime.py) and pass every runtime fidelity check.
 //
-//   npm run check:pyodide            (needs network: packages from the Pyodide CDN, pytest from PyPI)
+//   npm run check:pyodide [-- pytest args]  (needs network: packages from the Pyodide CDN, pytest from PyPI)
 import { loadPyodide, version } from 'pyodide'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -22,11 +22,14 @@ await py.runPythonAsync(`
 import micropip
 await micropip.install("pytest")
 `)
+// Extra arguments go to pytest, e.g. npm run check:pyodide -- python/tests/test_stage7.py -x
+const extra = process.argv.slice(2).map((x) => (x.startsWith('python/') ? `/repo/${x}` : x))
+py.globals.set('ARGV_EXTRA', py.toPy(extra.length ? extra : ['/repo/python/tests']))
 const code = await py.runPythonAsync(`
 import os, sys, pytest
 os.environ["AGWI_SAMPLES"] = "/repo/frontend/public/samples"
 sys.dont_write_bytecode = True
-pytest.main(["-q", "-p", "no:cacheprovider", "-p", "no:warnings", "/repo/python/tests"])
+pytest.main(["-q", "-p", "no:cacheprovider", "-p", "no:warnings", *ARGV_EXTRA])
 `)
 const tRun = performance.now()
 console.log(`pyodide ${version}: packages ${((tLoad - t0) / 1000).toFixed(1)} s, tests ${((tRun - tLoad) / 1000).toFixed(1)} s`)

@@ -36,6 +36,14 @@ FORMULA_CODE = {
     "F2.11": [("lga.methods_v2", "_agwi_svc"), ("lga.methods_v2", "run_agwi")],
     "F2.12": [("lga.methods_v2", "_agwi_svc")],
     "F2.13": [("lga.methods_v2", "_agwi_svc")],
+    "P2.1": [("lga.evaluate_v2", "load_pred_png")],
+    "P2.2": [("lga.evaluate_v2", "evaluate_threshold"), ("lga.evaluate_v2", "evaluate_method_dataset")],
+    "P2.3": [("lga.evaluate_v2", "match_single_annotator"), ("lga.evaluate_v2", "evaluate_image")],
+    "F2.15": [("lga.evaluate_v2", "_prf")],
+    "F2.16": [("lga.evaluate_v2", "_prf")],
+    "F2.17": [("lga.evaluate_v2", "_prf")],
+    "F2.18": [("lga.evaluate_v2", "aggregate")],
+    "F2.19": [("lga.evaluate_v2", "aggregate"), ("lga.evaluate_v2", "interpolated_ap")],
 }
 
 _MARK = re.compile(r"#\s*\[(?P<id>[A-Z]\d\.\d+)\]\s*(?P<edge>begin|end)")
@@ -67,7 +75,7 @@ def _markers(rel: str) -> dict:
     return out
 
 
-MARKED_FILES = ("agwi/stages.py", "agwi/vec.py", "agwi/trace.py")
+MARKED_FILES = ("agwi/stages.py", "agwi/vec.py", "agwi/trace.py", "agwi/api.py", "agwi/evalfast.py")
 
 
 def refs(formula_ids) -> list:

@@ -375,3 +375,84 @@ def s6_pool(R: np.ndarray, args: tuple, p: dict) -> dict:
         fidelity=checks,
         keep=dict(E=E, E_norm=E_norm, winner=winner, M=M),
     )
+
+
+# ----------------------------------------------------------------------------- Stage 7
+def _save_and_load_png(E: np.ndarray):
+    """run_experiment.save_magnitude_png then evaluate_v2.load_pred_png, through a real
+    PNG file as in the paper's runs. Returns (u8 written, pred read back)."""
+    from PIL import Image
+    from lga import evaluate_v2 as ev
+    mn, mx = E.min(), E.max()
+    norm = (E - mn) / (mx - mn) if mx > mn else np.zeros_like(E)
+    u8 = (norm * 255).astype(np.uint8)
+    fd, path = tempfile.mkstemp(suffix=".png")
+    os.close(fd)
+    try:
+        Image.fromarray(u8).save(path)
+        return u8, ev.load_pred_png(path)
+    finally:
+        os.remove(path)
+
+
+def s7_protocol(E: np.ndarray, E_norm: np.ndarray, gts, p: dict) -> dict:
+    """P2.1-P2.3, F2.15-F2.17 (Section 4.2) at the selected threshold t. The 99-threshold
+    curve (F2.18-F2.19) is assembled by api.py in parts. scipy, scikit-image and pandas are
+    imported only here (evaluate_v2), so the browser loads them only for Stage 7."""
+    from lga import evaluate_v2 as ev
+    from . import evalfast as fe
+    # [P2.1] begin
+    u8 = (E_norm * 255).astype(np.uint8)                          # save_magnitude_png: truncation
+    pred = u8.astype(np.float32) / 255.0                          # load_pred_png
+    # [P2.1] end
+    u8_ref, pred_ref = _save_and_load_png(E)
+    t = float(p["threshold"])
+    # [P2.2] begin
+    B = pred >= t
+    T = ev.sk_thin(B)
+    # [P2.2] end
+    checks = [compare("Ê == evaluate_v2.load_pred_png(save_magnitude_png(E_AGWi))", pred, pred_ref)]
+    arrays = dict(E_hat=pred, binary=B, thin=T)
+    stats = dict(threshold=t, n_binary=int(B.sum()), n_thin=int(T.sum()), n_gt=len(gts),
+                 u8_levels=int(len(np.unique(u8))), floor_loss=float((E_norm - pred).max()))
+    keep = dict(u8=u8, pred=pred, B=B, T=T)
+    if gts:
+        h, w = pred.shape
+        max_dist = float(p["max_dist_frac"]) * np.sqrt(h * h + w * w)
+        cache, total = fe.gt_cache_of(gts)
+        # [P2.3] begin
+        pts = np.argwhere(T)
+        tp = np.zeros(len(pts), bool)
+        gt_thin = np.zeros((h, w), bool)
+        gt_hit = np.zeros((h, w), bool)
+        cnt_r = 0
+        for gp, tree in cache:
+            if len(gp):
+                gt_thin[gp[:, 0], gp[:, 1]] = True
+            pm, n, gm = fe.match_single_annotator(pts, gp, tree, max_dist, return_gt=True)
+            if len(gp):
+                gt_hit[gp[gm, 0], gp[gm, 1]] = True
+            tp |= pm
+            cnt_r += n
+        counts = (cnt_r, total, int(tp.sum()), len(pts))          # cntR, sumR, cntP, sumP
+        # [P2.3] end
+        # [F2.15] begin
+        # [F2.16] begin
+        # [F2.17] begin
+        P_, R_, F_ = (float(x) for x in ev._prf(np.array(counts, dtype=np.float64)))
+        # [F2.17] end
+        # [F2.16] end
+        # [F2.15] end
+        ref = ev.evaluate_threshold(B, cache, total, max_dist)
+        checks.append(equal("counts (cntR, sumR, cntP, sumP) == evaluate_v2.evaluate_threshold",
+                            list(counts), [int(c) for c in ref]))
+        tp_map = np.zeros((h, w), bool)
+        fp_map = np.zeros((h, w), bool)
+        if len(pts):
+            tp_map[pts[tp, 0], pts[tp, 1]] = True
+            fp_map[pts[~tp, 0], pts[~tp, 1]] = True
+        arrays.update(gt_thin=gt_thin, tp=tp_map, fp=fp_map, fn=gt_thin & ~gt_hit)
+        stats.update(max_dist=max_dist, counts=dict(cntR=counts[0], sumR=counts[1], cntP=counts[2], sumP=counts[3]),
+                     P=P_, R=R_, F=F_)
+        keep.update(tp=tp_map, fp=fp_map, gt_thin=gt_thin, gt_hit=gt_hit, max_dist=max_dist, counts=counts)
+    return dict(arrays=arrays, tables={}, stats=stats, fidelity=checks, keep=keep)

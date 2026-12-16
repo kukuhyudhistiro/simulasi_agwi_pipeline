@@ -27,7 +27,7 @@ from .errors import ApiError
 STAGE_OF = {"preprocess": 1, "activity": 2, "adaptive": 3, "kernel": 4,
             "response": 5, "max_pooling": 6, "final": 7}
 OPS = ("meta", "load_image", *STAGE_OF, "trace_pixel", "kernel_at")
-IMPLEMENTED = {1, 2, 3, 4, 5, 6}          # grows with Langkah 3-5 of docs/00_RENCANA_KERJA.md
+IMPLEMENTED = {1, 2, 3, 4, 5, 6, 7}          # grows with Langkah 3-5 of docs/00_RENCANA_KERJA.md
 
 FORMULAS = {1: ["F2.1", "F2.2"],
             2: ["F2.3", "F2.4", "F2.5", "F2.6"],
@@ -45,6 +45,8 @@ _VENDOR = json.loads((pathlib.Path(__file__).resolve().parents[1] / "lga" / "VEN
 _IMAGES: OrderedDict = OrderedDict()
 _CACHE: OrderedDict = OrderedDict()
 MAX_IMAGES, MAX_CACHE = 6, 32
+_CURVES: OrderedDict = OrderedDict()   # (image key, Stage 7 params without t) -> 99-threshold counts
+MAX_CURVES = 16
 
 
 def _lru_put(store, key, value, limit):
@@ -57,6 +59,7 @@ def _lru_put(store, key, value, limit):
 def clear_cache():
     _IMAGES.clear()
     _CACHE.clear()
+    _CURVES.clear()
 
 
 # ----------------------------------------------------------------------------- inputs
@@ -78,6 +81,12 @@ def _options(payload) -> dict:
     if o["fidelity"] not in ("full", "light"):
         raise ApiError("bad_param", "options.fidelity must be 'full' or 'light'", "options.fidelity")
     o.setdefault("include_trace", False)
+    o.setdefault("curve", False)
+    if o["curve"] not in (False, True, "cached"):
+        raise ApiError("bad_param", "options.curve must be false, true or 'cached'", "options.curve")
+    part = o.get("curve_part")
+    if part is not None and not (isinstance(part, (list, tuple)) and len(part) == 2 and 0 <= part[0] <= part[1]):
+        raise ApiError("bad_param", "options.curve_part must be [start, stop) threshold indices", "options.curve_part")
     return o
 
 
@@ -105,11 +114,55 @@ def _run(img: dict, p: dict, n: int, o: dict) -> dict:
     elif n == 6:
         s5 = _run(img, p, 5, o)["keep"]
         res = stages.s6_pool(s5["R"], s5["args"], p)
+    elif n == 7:
+        s6 = _run(img, p, 6, o)["keep"]
+        res = stages.s7_protocol(s6["E"], s6["E_norm"], img["gts"], p)
     else:  # pragma: no cover
         raise ValueError(n)
     res["compute_ms"] = (time.perf_counter() - t0) * 1000.0
     _lru_put(_CACHE, key, res, MAX_CACHE)
     return res
+
+
+# ----------------------------------------------------------------------------- Stage 7 PR curve
+# The 99-threshold curve takes ~6 s natively (agwi.evalfast; ~16 s with the reference
+# matcher) and longer in Pyodide, and the browser runs one request at a time. So the page
+# asks for it in parts (options.curve_part) at low priority between the requests that draw
+# the stages, and the parts are assembled here.
+def _curve(img, p, pred, o) -> tuple[dict, dict]:
+    from lga import evaluate_v2 as ev
+    from . import evalfast as fe
+    thr = fe.thresholds(int(p["n_thresholds"]))
+    key = (img["key"], tuple(p[f] for f in presets.STAGE_KEYS[7] if f != "threshold"))
+    e = _CURVES.get(key)
+    if e is None:
+        cache, total = fe.gt_cache_of(img["gts"])
+        e = dict(counts=np.full((len(thr), 4), -1, np.int64), cache=cache, total=total)
+        _lru_put(_CURVES, key, e, MAX_CURVES)
+    else:
+        _CURVES.move_to_end(key)
+    c = e["counts"]
+    want = range(len(thr)) if o["curve"] is True else range(*o["curve_part"]) if o.get("curve_part") else ()
+    h, w = pred.shape
+    md = float(p["max_dist_frac"]) * np.sqrt(h * h + w * w)
+    for i in want:
+        if i < len(thr) and c[i, 0] < 0:
+            # [P2.2] begin
+            c[i] = fe.evaluate_threshold(pred >= thr[i], e["cache"], e["total"], md)
+            # [P2.2] end
+    missing = int((c[:, 0] < 0).sum())
+    stats = dict(curve_missing=missing, n_thresholds=len(thr))
+    if missing:
+        return {}, stats
+    # [F2.18] begin
+    # [F2.19] begin
+    score, _, _ = ev.aggregate([c.tolist()], thr, img["meta"].get("sample") or "image", "A-GWi")
+    # [F2.19] end
+    # [F2.18] end
+    Pc, Rc, Fc = ev._prf(c.astype(np.float64))
+    stats.update(best_t=score.ods_threshold, best_F=score.ods_f, best_P=score.ods_precision,
+                 best_R=score.ods_recall, ois_f=score.ois_f, ap=score.ap)
+    return dict(curve=dict(t=thr.tolist(), P=Pc.tolist(), R=Rc.tolist(), F=Fc.tolist(), counts=c.tolist())), stats
 
 
 def _ctx(img, p, upto, o) -> dict:
@@ -197,12 +250,17 @@ def dispatch(op: str, payload: dict | None = None, transport: str = "b64") -> di
         trace = trace_mod.build(_ctx(img, p, n, o), _pixel(o), n, p)
     wanted = o.get("arrays")
     arrays = {k: v for k, v in res["arrays"].items() if wanted is None or k in wanted}
+    tables, stats = dict(res["tables"]), dict(res["stats"])
+    if n == 7 and img["gts"] and (o["curve"] or o.get("curve_part")):
+        ct, cs = _curve(img, p, res["keep"]["pred"], o)
+        tables.update(ct)
+        stats.update(cs)
     return dict(
         op=op, stage=n, image_key=img["key"], image=img["meta"],
         formula_ids=FORMULAS[n], algorithm_lines=ALGO_LINES[n],
         params_resolved=p,
         arrays=encode_all(arrays, transport),
-        tables=res["tables"], stats=res["stats"], fidelity=res["fidelity"],
+        tables=tables, stats=stats, fidelity=res["fidelity"],
         code=codemap.refs(FORMULAS[n]),
         provenance=_provenance(img), trace=trace,
         timing_ms={"compute": res.get("compute_ms"), "total": (time.perf_counter() - t0) * 1000.0},

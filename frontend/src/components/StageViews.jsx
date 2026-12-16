@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useI18n } from '../i18n/I18nContext.jsx'
 import MapCanvas from './canvas/MapCanvas.jsx'
-import { EnvelopeDiagram, Histogram, Matrix, OrientationLegend, OrientationWheel, SigmoidChart } from './canvas/Charts.jsx'
+import { EnvelopeDiagram, Histogram, Matrix, OrientationLegend, OrientationWheel, PRCurve, SigmoidChart } from './canvas/Charts.jsx'
 import { usePixelOp } from '../hooks/usePipeline.js'
 
 // Visualization of one stage frame. Every array comes from the engine (Python);
@@ -391,13 +391,195 @@ function Stage6({ pl, frame, theta, N, trace, pick }) {
   }
 }
 
+// --------------------------------------------------------------------------- Stage 7
+// Best threshold of this image from the 99-threshold PR curve of evaluate_v2. The curve
+// does not depend on the slider's t, so it is obtained once per image and parameter set
+// (t excluded) and kept here. It never holds up the stage views: every request is low
+// priority (the worker runs it only when no view request waits), and it is computed in
+// parts of PART thresholds that stop as soon as no view shows it.
+const PART = 4
+const ODS = new Map()          // key -> {state: 'run', done, total} | {state: 'done', t, F, P, R, ap, curve}
+const WANT = new Map()         // key -> number of mounted views that show it
+const odsListeners = new Set()
+const notify = () => odsListeners.forEach((f) => f())
+const odsKey = (pl) => {
+  const { threshold, ...rest } = pl.params    // eslint-disable-line no-unused-vars
+  return `${pl.image?.image_key}|${JSON.stringify(rest)}`
+}
+
+async function computeOds(engine, base, key) {
+  const run = (options) => engine.run('final', { ...base, options: { arrays: [], ...options } }, { priority: 'low' })
+  let r = await run({ curve: 'cached' })
+  const total = r.stats.n_thresholds ?? 99
+  for (let i = 0; r.stats.curve_missing > 0 && i < total; i += PART) {
+    if (!WANT.get(key)) { ODS.delete(key); return }     // abandoned; the parts done stay cached in the engine
+    ODS.set(key, { state: 'run', done: total - r.stats.curve_missing, total })
+    notify()
+    r = await run({ curve_part: [i, Math.min(total, i + PART)] })
+  }
+  const s = r.stats
+  ODS.set(key, { state: 'done', t: s.best_t, F: s.best_F, P: s.best_P, R: s.best_R, ap: s.ap, ois: s.ois_f, curve: r.tables.curve })
+}
+
+function useOds(pl) {
+  const key = odsKey(pl)
+  const [, bump] = useState(0)
+  const hasGt = !!pl.image?.image?.n_gt
+  useEffect(() => {
+    const f = () => bump((n) => n + 1)
+    odsListeners.add(f)
+    return () => { odsListeners.delete(f) }
+  }, [])
+  useEffect(() => {
+    if (!pl.image || !hasGt) return undefined
+    WANT.set(key, (WANT.get(key) ?? 0) + 1)
+    if (!ODS.has(key)) {
+      ODS.set(key, { state: 'run', done: 0, total: null })
+      computeOds(pl.engine, { image: { image_key: pl.image.image_key }, params: pl.params }, key)
+        .catch(() => ODS.delete(key))
+        .finally(notify)
+    }
+    return () => {
+      const n = (WANT.get(key) ?? 1) - 1
+      if (n > 0) WANT.set(key, n)
+      else WANT.delete(key)
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key, hasGt])
+  return hasGt ? ODS.get(key) : undefined
+}
+
+function OdsPending({ ods }) {
+  const { t } = useI18n()
+  return (
+    <span className="muted small">
+      {t('visual.ods_pending')}{ods?.total ? ` ${Math.round((100 * ods.done) / ods.total)}%` : ''}
+    </span>
+  )
+}
+
+function ThresholdSlider({ pl }) {
+  const { t } = useI18n()
+  const cur = pl.params.threshold ?? 0.5
+  const [v, setV] = useState(cur)
+  const ods = useOds(pl)
+  useEffect(() => setV(cur), [cur])
+  useEffect(() => {
+    if (v === cur) return undefined
+    const h = setTimeout(() => pl.setParams((p) => ({ ...p, threshold: v })), 250)
+    return () => clearTimeout(h)
+  }, [v, cur, pl])
+  const best = ods?.state === 'done' ? ods : null
+  const atBest = best && Math.abs(v - best.t) < 1e-9
+  const fHere = best ? best.curve.F[Math.round(v * 100) - 1] : null
+  return (
+    <div className="thr-row">
+      <label className="slider">t = {v.toFixed(2)}
+        <span className="range-wrap">
+          <input type="range" min={0.01} max={0.99} step={0.01} value={v} onChange={(e) => setV(Number(e.target.value))} aria-label={t('visual.threshold')} />
+          {best && (
+            <span className="ods-mark" style={{ left: `calc(8px + (100% - 16px) * ${(best.t - 0.01) / 0.98})` }}
+              title={`t = ${best.t.toFixed(2)}, F = ${best.F.toFixed(4)}`} aria-hidden="true">▲ ODS</span>
+          )}
+        </span>
+      </label>
+      {best ? (
+        <span className="ods-info">
+          <button onClick={() => setV(Number(best.t.toFixed(2)))} disabled={atBest}>{t('visual.to_ods')} ({best.t.toFixed(2)})</button>
+          <span className="muted small">
+            F(t = {v.toFixed(2)}) = {fHere != null ? fHere.toFixed(4) : '–'} · {t('visual.ods_f')} {best.F.toFixed(4)}
+          </span>
+        </span>
+      ) : ods ? <OdsPending ods={ods} /> : null}
+    </div>
+  )
+}
+
+function Stage7({ pl, frame, pick }) {
+  const { t } = useI18n()
+  const r = pl.get('final')
+  const s6 = pl.get('max_pooling')
+  const ods = useOds(pl)
+  if (!r) return <Loading />
+  const a = r.arrays
+  const s = r.stats
+  if (frame === 'quantize') {
+    return (
+      <div>
+        <div className="row2">
+          {s6 && <MapCanvas arr={s6.arrays.E_norm} range={[0, 1]} pixel={pl.pixel} onPick={pick} title="E_norm (float64)" />}
+          <MapCanvas arr={a.E_hat} range={[0, 1]} pixel={pl.pixel} onPick={pick} title="Ê = uint8(255·E_norm) / 255" />
+        </div>
+        <p className="kv">{s.u8_levels} {t('visual.u8_levels')} · {t('visual.floor_loss')}: {fmt(s.floor_loss, 6)} (&lt; 1/255 = 0.003922)</p>
+      </div>
+    )
+  }
+  if (frame === 'threshold') {
+    return (
+      <div>
+        <ThresholdSlider pl={pl} />
+        <MapCanvas arr={a.binary} cmap="binary" pixel={pl.pixel} onPick={pick} title={`B_t = [Ê ≥ ${s.threshold}] (${s.n_binary} px)`} height={320} />
+        <p className="muted small">{t('visual.thr_hint')}</p>
+      </div>
+    )
+  }
+  if (frame === 'thin') {
+    return (
+      <div>
+        <ThresholdSlider pl={pl} />
+        <div className="row2">
+          <MapCanvas arr={a.binary} cmap="binary" pixel={pl.pixel} onPick={pick} title={`B_t (${s.n_binary} px)`} />
+          <MapCanvas arr={a.thin} cmap="binary" pixel={pl.pixel} onPick={pick} title={`thin(B_t) (${s.n_thin} px)`} />
+        </div>
+      </div>
+    )
+  }
+  if (!s.n_gt) return <p className="notice">{t('visual.no_gt')}</p>
+  if (frame === 'match') {
+    const blank = { ...a.thin, data: new Uint8Array(a.thin.data.length) }
+    return (
+      <div>
+        <ThresholdSlider pl={pl} />
+        <div className="row2">
+          <MapCanvas arr={blank} cmap="binary" pixel={pl.pixel} onPick={pick} height={440} title={t('visual.match_title')}
+            overlays={[{ arr: a.gt_thin, color: [160, 190, 235], alpha: 1 }, { arr: a.fn, color: [40, 90, 220] },
+              { arr: a.tp, color: [20, 150, 60] }, { arr: a.fp, color: [210, 40, 40] }]} />
+          <div className="kv">
+            <p>P = {fmt(s.P, 4)} · R = {fmt(s.R, 4)} · F = <strong>{fmt(s.F, 4)}</strong></p>
+            <p className="muted">cntP/sumP = {s.counts.cntP}/{s.counts.sumP} · cntR/sumR = {s.counts.cntR}/{s.counts.sumR} · r = {fmt(s.max_dist, 2)} px</p>
+            <p className="muted small">{t('visual.single_image')}</p>
+            {s.n_gt > 1 && <p className="note">{t('visual.multi_gt').replace('{n}', s.n_gt)}</p>}
+          </div>
+        </div>
+      </div>
+    )
+  }
+  return (
+    <div>
+      <ThresholdSlider pl={pl} />
+      {ods?.state === 'done' ? (
+        <div className="row2">
+          <PRCurve curve={ods.curve} mark={[s.R, s.P]} size={300} />
+          <div className="kv">
+            <p>{t('visual.best')}: t = {fmt(ods.t, 2)} · P = {fmt(ods.P, 4)} · R = {fmt(ods.R, 4)} · F = <strong>{fmt(ods.F, 4)}</strong></p>
+            <p>AP = <strong>{fmt(ods.ap, 4)}</strong> · OIS = {fmt(ods.ois, 4)}</p>
+            <p className="muted"><span style={{ color: '#ff2d55' }}>●</span> t = {fmt(s.threshold, 2)}: P = {fmt(s.P, 4)}, R = {fmt(s.R, 4)}, F = {fmt(s.F, 4)}</p>
+            <p className="muted small">{t('visual.curve_note')}</p>
+            <p className="muted small">{t('visual.single_image')}</p>
+          </div>
+        </div>
+      ) : <p><OdsPending ods={ods} /></p>}
+    </div>
+  )
+}
+
 // --------------------------------------------------------------------------- not built yet
 function Pending({ stage }) {
   const { t } = useI18n()
   return <p className="notice">{t('visual.pending').replace('{n}', stage.pending)}</p>
 }
 
-const VIEWS = { 1: Stage1, 2: Stage2, 3: Stage3, 4: Stage4, 5: Stage5, 6: Stage6 }
+const VIEWS = { 1: Stage1, 2: Stage2, 3: Stage3, 4: Stage4, 5: Stage5, 6: Stage6, 7: Stage7 }
 
 export default function StageView(props) {
   const View = props.stage.pending ? Pending : VIEWS[props.stage.n]

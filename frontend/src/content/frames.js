@@ -24,5 +24,10 @@ export const FRAME_TEXT = {
   max: { id: 'Pers. (13): E_AGWi = maksimum |R_θ| lintas orientasi.', en: 'Eq. (13): E_AGWi = maximum of |R_θ| over orientations.' },
   argmax: { id: 'Orientasi pemenang θ* (warna) dikali kekuatan E (kecerahan). A-GWi hanya memakai nilai maksimumnya; θ* ditampilkan sebagai penjelas.', en: 'Winning orientation θ* (colour) times strength E (brightness). A-GWi uses only the maximum value; θ* is shown for explanation.' },
   normalize: { id: 'Pers. (14): normalisasi min-max per citra ke [0, 1]: peta tepi akhir A-GWi.', en: 'Eq. (14): per-image min-max normalization to [0, 1]: the final A-GWi edge map.' },
+  quantize: { id: 'Protokol §4.2: peta E_AGWi disimpan sebagai PNG 8-bit (min-max lalu dipotong ke uint8) dan dibaca lagi sebagai uint8/255, persis seperti run_experiment.py → evaluate_v2.py.', en: 'Protocol §4.2: the E_AGWi map is saved as an 8-bit PNG (min-max, then truncated to uint8) and read back as uint8/255, exactly as run_experiment.py → evaluate_v2.py.' },
+  threshold: { id: 'Biner pada threshold t: B_t = [Ê ≥ t]. Geser t untuk melihat pengaruhnya.', en: 'Binarize at threshold t: B_t = [Ê ≥ t]. Move t to see its effect.' },
+  thin: { id: 'Penipisan morfologi (skimage thin) ke lebar 1 piksel, untuk prediksi dan untuk setiap anotasi GT.', en: 'Morphological thinning (skimage thin) to 1-pixel width, for the prediction and every GT annotation.' },
+  match: { id: 'Matching greedy per anotator dalam radius 0.0075 × diagonal citra; lalu R, P, F (Pers. 15–17).', en: 'Greedy matching per annotator within 0.0075 × the image diagonal; then R, P, F (Eqs. 15–17).' },
+  curve: { id: 'Kurva PR 99 threshold untuk citra ini: F terbaik (ODS satu citra, Pers. 18) dan AP (Pers. 19).', en: '99-threshold PR curve of this image: best F (single-image ODS, Eq. 18) and AP (Eq. 19).' },
   pending: { id: 'Visualisasi stage ini belum dibuat. Formula di panel kanan sudah sesuai naskah.', en: 'The visualization of this stage is not built yet. The formulas in the right panel already follow the paper.' },
 }

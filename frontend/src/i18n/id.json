@@ -78,7 +78,12 @@
     "abs": "Magnitudo |R_θ|",
     "max": "Max-pooling",
     "argmax": "Orientasi pemenang",
-    "normalize": "Min-max → E_norm"
+    "normalize": "Min-max → E_norm",
+    "quantize": "Simpan & baca PNG 8-bit",
+    "threshold": "Threshold",
+    "thin": "Penipisan",
+    "match": "Matching + P/R/F",
+    "curve": "Kurva PR"
   },
   "visual": {
     "computing": "Menghitung…",
@@ -113,7 +118,16 @@
     "window_note": "Jumlah berjalan dihitung di browser dari nilai Python; nilai resmi R_θ dari agwi.vec (identik dengan _agwi_svc).",
     "wheel_pixel": "|R_θ| di piksel terpilih",
     "argmax_title": "θ* (warna) × E (kecerahan)",
-    "argmax_note": "θ* = argmax pertama (sama dengan kondisi m > max_mag di _agwi_svc). Ingat konvensi sumbu: θ* = 0° berarti tepi horizontal."
+    "argmax_note": "θ* = argmax pertama (sama dengan kondisi m > max_mag di _agwi_svc). Ingat konvensi sumbu: θ* = 0° berarti tepi horizontal.",
+    "match_title": "TP (hijau), FP (merah), GT terlewat (biru)",
+    "to_ods": "Ke t terbaik",
+    "ods_f": "F terbaik",
+    "ods_pending": "Menghitung kurva PR 99 threshold di latar belakang…",
+    "u8_levels": "level abu-abu terpakai",
+    "floor_loss": "selisih maks. akibat pemotongan uint8",
+    "curve_note": "ODS dan OIS satu citra selalu sama; di naskah keduanya agregat seluruh citra test.",
+    "thr_hint": "t naskah = threshold ODS dataset; di sini t bisa digeser.",
+    "fidelity_eval": "identik dengan evaluate_v2"
   },
   "trace": {
     "pixel": "Piksel",

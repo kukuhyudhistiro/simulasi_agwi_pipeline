@@ -47,9 +47,15 @@ export const STAGES = [
       { key: 'argmax', formulas: ['F2.13'] },
       { key: 'normalize', formulas: ['F2.14'] },
     ] },
-  { n: 7, key: 's7', op: 'final', ops: [], formulas: ['P2.1', 'P2.2', 'P2.3', 'F2.15', 'F2.16', 'F2.17', 'F2.18', 'F2.19'],
-    algo: [], protocol: true, pending: 5,
-    frames: [{ key: 'pending', formulas: ['P2.1', 'P2.2', 'P2.3', 'F2.15', 'F2.16', 'F2.17', 'F2.18', 'F2.19'] }] },
+  { n: 7, key: 's7', op: 'final', ops: ['max_pooling', 'final'], formulas: ['P2.1', 'P2.2', 'P2.3', 'F2.15', 'F2.16', 'F2.17', 'F2.18', 'F2.19'],
+    algo: [], protocol: true,
+    frames: [
+      { key: 'quantize', formulas: ['P2.1'] },
+      { key: 'threshold', formulas: ['P2.2'] },
+      { key: 'thin', formulas: ['P2.2'] },
+      { key: 'match', formulas: ['P2.3', 'F2.15', 'F2.16', 'F2.17'], dur: 1.5 },
+      { key: 'curve', formulas: ['F2.18', 'F2.19'] },
+    ] },
 ]
 
 export const stageByN = Object.fromEntries(STAGES.map((s) => [s.n, s]))
