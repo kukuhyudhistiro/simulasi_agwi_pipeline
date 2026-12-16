@@ -56,7 +56,7 @@ Dicek dengan `methods_v2.py` di Python native:
 | T5 | Massa envelope "88 % di f_max, 11 % di f_min" (§3.3.2) **belum bisa saya reproduksi**: jumlah envelope dalam jendela 7×7 dibanding integral penuh memberi ≈ 23 % di f_min dan ≈ 100 % di f_max. Tidak ada skrip di repo yang menghitungnya | perlu konfirmasi | UI menampilkan nilai hitungan + catatan; perlu definisi yang dipakai penulis |
 | T6 | **Canny**: Tabel 3 dan README menyebut gradient magnitude Gaussian σ = 1.4 (`run_canny_gm`), tetapi `run_experiment.py` memanggil `run_method("Canny")` → `run_canny_soft` (sapuan histeresis 25 level) | **terjawab (§5f)**: angka Tabel 5 (0.533/0.562/0.493) = `run_canny_gm` pada 200 citra; `run_canny_soft` memberi 0.430 | menentukan baseline Canny di halaman Perbandingan |
 | T7 | **Phase Congruency**: Tabel 3 min wavelength 3, kode `run_pc` default 6 | **terjawab (§5f)**: angka Tabel 5 = λ_min 6; λ_min 3 memberi ODS 0.509 | naskah perlu dikoreksi (Tabel 3 atau Tabel 5–7) |
-| T8 | Median ρ_L: teks 0.091, Gbr. 5 0.087, Gbr. 7 0.096 (kemungkinan subset berbeda) | catatan | UI hanya menampilkan median citra ini |
+| T8 | Median ρ_L: teks 0.091; `diagnose_adaptation.py` menulis 0.087 | catatan | UI hanya mengutip angka teks naskah (0.091) dan median citra ini |
 | T9 | Nomor persamaan di Algoritma 1 bergeser satu dari teks (mis. baris 5 σ_x merujuk Pers. 7, di teks Pers. 8) | catatan | UI memakai nomor di teks |
 | T10 | Protokol Paper 2 berbeda dari Paper 1: KDTree + greedy per anotator, peta disimpan `(norm*255).astype(uint8)` (dipotong, bukan dibulatkan), praproses `cv2.equalizeHist` (Paper 1: PIL), GWi/GWC k = 7, λ = 4, BORDER_REFLECT, tanpa ODPS | catatan | `lga/evaluate_v2.py` dipakai untuk Stage 7, bukan `rev/evaluate.py` |
 
@@ -97,7 +97,7 @@ Diukur di Langkah 1 sebelum yang lain dibangun.
 |---|---|---|---|
 | BSDS500 3063, 29030 + GT semua anotator | Gbr. 8, 10 | bundle proyek pertama (PNG hasil decode libjpeg-turbo) | siap dipakai ulang |
 | BSDS500 128035, 35049 + GT | Gbr. 8 | arsip resmi `BSR_bsds500.tgz` (SHA-256 cocok), `tools/import_bsds.py` | ✓ dibundel (5 anotator masing-masing) |
-| UDED 04-0896x4, 05-WIREFRAME-2, 28-img_043_SRF_2_HR + GT | Gbr. 9 | `xavysp/UDED@392e215` (MIT; README: riset dan akademik; asal DIV2K, Wireframe, Urban100), `tools/import_uded.py` | ✓ dibundel, PNG asli tanpa diubah |
+| UDED 04-0896x4, 05-WIREFRAME-2, 28-img_043_SRF_2_HR + GT | Gbr. 9 | `xavysp/UDED@392e215` (MIT; README: riset dan akademik; UDED = rujukan [37] naskah), `tools/import_uded.py` | ✓ dibundel, PNG asli tanpa diubah |
 | jagung3 + GT | aplikasi hilir (§6) | bundle proyek pertama | siap |
 | `corn_dataset` UV (1), UV (2), NONUV (1), NONUV (2) | aplikasi hilir (§6) | data penulis (izin D4), `tools/import_corn.py` | ✓ dibundel, tanpa GT |
 | sintetis (tepi tangga, batang, ridge, cakram, nampan butir, **tekstur padat vs homogen**) | – | `synthetic.py`; jenis baru `texture`: kisi rapat di kiri (median f₀ 0.195), bidang rata + cakram di kanan (f₀ = f_min) | ✓ |
@@ -281,3 +281,26 @@ Masih terbuka: T5 (definisi massa envelope 88 %/11 %), login GitHub untuk push.
 - **D4 Sampel** (§4): izin mengunduh BSR (±70 MB) dan UDED, serta memakai citra jagung UV/NONUV.
 - **D5 Repo GitHub.** `kukuhyudhistiro/simulasi_pipeline_agwi` belum ada (atau privat) dan
   `gh` di mesin ini belum login. Perlu dibuat oleh penulis atau `gh auth login` dulu.
+
+## 5g. Audit teks terhadap naskah (17 Des 2026)
+
+Semua teks yang tampil (i18n id/en, caption frame, catatan formula, deskripsi entri, catatan sampel, Algoritma 1, tabel naskah) dicek terhadap naskah JESA 59(9). Prinsip: yang disebut "naskah" hanya yang tertulis di naskah; angka turunan ditandai sebagai hitungan aplikasi; fakta kode menyebut file/fungsinya.
+
+| Temuan | Perbaikan |
+|---|---|
+| "BIPED" disebut sebagai dataset naskah | Naskah hanya BSDS500 (200 test) dan UDED (30) |
+| σ = 0.42–3.75 px diatributkan ke §3.3.2 | Ditandai sebagai turunan Pers. (8) |
+| Median ρ_L Gbr. 5/7 (0.087/0.096) | Dihapus; hanya angka teks §3.3.1 (0.091) |
+| AP disebut Pers. (19) | Pers. (19) = OIS; AP tanpa nomor persamaan |
+| PNG 8-bit disebut bagian §4.2 | Ditandai sebagai langkah kode evaluasi |
+| "GWi statis (Paper 1)" dan perbandingan HE dengan Paper 1 | Diganti `run_gwi`/`gabor_imaginary` naskah ini; perbandingan Paper 1 dihapus |
+| Norma L2 3.010/0.030 "pada θ = 0°" | θ = 0° dan 90° (dihitung ulang) |
+| Gambar 10 diklaim memakai 3063/29030 | Naskah tidak menyebut ID; sumbernya `generate_final_figures.py` |
+| UDED dirujuk ke ICCVW 2023 dan asal DIV2K/Wireframe/Urban100 | Rujukan [37] naskah; asal citra tidak diklaim |
+| Jagung disebut "aplikasi hilir naskah" | "Disebut di §6, belum dievaluasi di naskah (§5.8)" |
+| Label A7 | "Activity spatially permuted" seperti Tabel 8 |
+| Efek Cliff "negligible" = "sangat kecil" | "dapat diabaikan" |
+| Catatan peringkat mengklaim urutan 200 citra untuk semua kelompok | Dibatasi ke Tabel 5 (satu-satunya yang direproduksi pada 200 citra) |
+| Nomor persamaan Algoritma 1 tercetak satu baris di bawah | Catatan tampil di bawah Algoritma 1 |
+
+Diverifikasi tanpa perubahan: Algoritma 1 (verbatim), Tabel 2 di Formula, Tabel 4–8 di `paperTables.js` (semua angka, CI, p, δ, efek), c = 0.1874, argumen −10.2, 92.8 %, ambang 99 di [0.01, 0.99], toleransi 0.0075 × diagonal, definisi OIS/AP, deskripsi 26 varian terhadap `run_ablation.py`.

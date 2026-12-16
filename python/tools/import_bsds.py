@@ -35,8 +35,9 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 from lga.evaluate_v2 import load_gt_bsds_mat  # noqa: E402
 
 IDS = ["3063", "29030", "128035", "35049"]          # Figure 8 of the manuscript, BSDS500 test split
-FIG = {"3063": "8 dan 10", "29030": "8 dan 10", "128035": "8", "35049": "8"}
-FIG_EN = {"3063": "8 and 10", "29030": "8 and 10", "128035": "8", "35049": "8"}
+# Figure 10 names no image in the manuscript; scripts/generate_final_figures.py (PARAM_MAP_SAMPLES)
+# uses 3063 and 29030 for it.
+FIG10 = {"3063", "29030"}
 SPLIT = "test"
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 SAMPLES = ROOT / "frontend" / "public" / "samples"
@@ -82,10 +83,12 @@ def build(bsr: pathlib.Path):
             sha256_jpeg=hashlib.sha256(jpg.read_bytes()).hexdigest(),
             sha256_rgb=hashlib.sha256(np.ascontiguousarray(rgb).tobytes()).hexdigest(),
             note={
-                "id": f"BSDS500 test #{i}, citra Gambar {FIG[i]} naskah A-GWi. Ukuran asli; GT dihitung per "
-                      "anotator seperti protokol §4.2.",
-                "en": f"BSDS500 test #{i}, an image of Figure {FIG_EN[i]} of the A-GWi manuscript. Original size; "
-                      "GT counted per annotator as in the Section 4.2 protocol.",
+                "id": f"BSDS500 test #{i}, citra Gambar 8 naskah A-GWi"
+                      + (" (juga Gambar 10 menurut scripts/generate_final_figures.py; naskah tidak menyebut ID citra Gambar 10)" if i in FIG10 else "")
+                      + ". Ukuran asli; GT dihitung per anotator seperti protokol §4.2.",
+                "en": f"BSDS500 test #{i}, an image of Figure 8 of the A-GWi manuscript"
+                      + (" (also Figure 10 according to scripts/generate_final_figures.py; the manuscript names no image for Figure 10)" if i in FIG10 else "")
+                      + ". Original size; GT counted per annotator as in the Section 4.2 protocol.",
             },
         )
     return files, entries

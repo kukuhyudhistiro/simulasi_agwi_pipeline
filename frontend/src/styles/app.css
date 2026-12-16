@@ -309,3 +309,10 @@ input[type=range], input[type=checkbox], input[type=radio] { background: none; b
 .envelope .zero { stroke: var(--in); stroke-width: 1.2; stroke-dasharray: 2 3; }
 .kv .ref { color: var(--muted); font-size: 12px; }
 .tbl .hlc { background: var(--hl); font-weight: 600; }
+
+/* rank / ratio columns: simulation vs manuscript */
+.tbl.cmp td.pair { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.tbl.cmp td.pair.same { color: var(--ok-fg); font-weight: 600; }
+.tbl.cmp td.pair.off { color: var(--warn-fg); }
+.rank-summary { margin: 0.5rem 0 0.25rem; font-size: 13.5px; font-weight: 600; }
+.rank-summary.same { color: var(--ok-fg); }

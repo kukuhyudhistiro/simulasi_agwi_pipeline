@@ -13,21 +13,60 @@ export function Swatch({ id }) {
   return <span className={`sw ${s?.dash ? 'dashed' : ''}`} style={{ color: `var(--s${s?.slot ?? 0})` }} aria-hidden="true" />
 }
 
+// Manuscript ODS of an entry: Table 5 or 6 (method, by dataset), Table 8 (ablation) or
+// Table 4 (grid). Extra variants (canny_soft, pc6, other run_ablation.py rows) have none.
+export function paperOds(group, m, ds) {
+  if (!m.table) return undefined
+  if (group === 'method') return TABLE56[ds]?.[m.table]?.ods[0]
+  if (group === 'ablation') return TABLE8[m.table]?.[0]
+  if (group === 'grid') return TABLE4[m.table]?.[0]
+  return undefined
+}
+const REF = { method: 'agwi', ablation: 'A1_AGWi_full', grid: TABLE4_USED }   // ratio denominator
+const PAPER_TABLE = { method: { bsds500: 5, uded: 6 }, ablation: 8, grid: 4 }
+// competition ranking (1 = highest ODS; equal values share a rank)
+const ranks = (vals) => vals.map((v) => 1 + vals.filter((x) => x > v).length)
+// pairs ordered the same way in both lists, among pairs untied in both
+function concordance(a, b) {
+  let same = 0, n = 0
+  for (let i = 0; i < a.length; i++) {
+    for (let j = i + 1; j < a.length; j++) {
+      if (a[i] === a[j] || b[i] === b[j]) continue
+      n += 1
+      if (Math.sign(a[i] - a[j]) === Math.sign(b[i] - b[j])) same += 1
+    }
+  }
+  return { same, n }
+}
+
 const best = (rows, key) => Math.max(...rows.map((r) => r[key]).filter((v) => v != null && Number.isFinite(v)))
 
-function SimTable({ entries, summaries, tIndex, scopeLabel, focus, onFocus, label }) {
+function SimTable({ group, ds, entries, summaries, tIndex, scopeLabel, focus, onFocus, label }) {
   const { t, pick } = useI18n()
   const rows = entries.filter((m) => summaries?.[m.id]).map((m) => {
     const s = summaries[m.id]
-    return { m, ods: s.ods, ois: s.ois, ap: s.ap, ods_t: s.ods_t, ft: s.F[tIndex] }
+    return { m, ods: s.ods, ois: s.ois, ap: s.ap, ods_t: s.ods_t, ft: s.F[tIndex], paper: paperOds(group, m, ds) }
   })
   if (!rows.length) return <p className="pending">{t('visual.computing')}</p>
   const b = Object.fromEntries(['ods', 'ois', 'ap', 'ft'].map((k) => [k, best(rows, k)]))
+  // ranks and ratios only among rows that have a manuscript value, so both sides rank the same set
+  const paired = rows.filter((r) => r.paper != null && Number.isFinite(r.ods))
+  const rs = ranks(paired.map((r) => r.ods))
+  const rp = ranks(paired.map((r) => r.paper))
+  const rank = Object.fromEntries(paired.map((r, i) => [r.m.id, [rs[i], rp[i]]]))
+  const ref = paired.find((r) => r.m.id === REF[group])
+  const refLabel = ref ? label(ref.m) : null
+  const cc = paired.length > 1 ? concordance(paired.map((r) => r.ods), paired.map((r) => r.paper)) : null
+  const tableNo = group === 'method' ? PAPER_TABLE.method[ds] : PAPER_TABLE[group]
+  const src = `${t('cmp.table')} ${tableNo}${group === 'method' ? `, ${ds === 'uded' ? 'UDED' : 'BSDS500'}` : ''}`
   return (
     <>
       <p className="muted small">{scopeLabel}</p>
       <table className="tbl cmp">
-        <thead><tr><th>{t('cmp.method')}</th><th>ODS</th><th>OIS</th><th>AP</th><th>t (ODS)</th><th>F @ t = {((tIndex + 1) / 100).toFixed(2)}</th></tr></thead>
+        <thead><tr><th>{t('cmp.method')}</th><th>ODS</th><th>OIS</th><th>AP</th><th>t (ODS)</th><th>F @ t = {((tIndex + 1) / 100).toFixed(2)}</th>
+          {paired.length > 0 && <th title={t('cmp.rank_title')}>{t('cmp.rank_head')}<br /><span className="muted small">{t('cmp.sim_vs_paper')}</span></th>}
+          {ref && <th title={t('cmp.ratio_title')}>ODS ÷ {refLabel}<br /><span className="muted small">{t('cmp.sim_vs_paper')}</span></th>}
+        </tr></thead>
         <tbody>
           {rows.map(({ m, ...r }) => (
             <tr key={m.id} className={focus === m.id ? 'hl' : ''} onClick={() => onFocus(m.id)} title={pick(ENTRY_INFO[m.id]?.info)}>
@@ -35,18 +74,30 @@ function SimTable({ entries, summaries, tIndex, scopeLabel, focus, onFocus, labe
               {['ods', 'ois', 'ap'].map((k) => <td key={k} className={r[k] === b[k] ? 'best' : ''}>{f4(r[k])}</td>)}
               <td>{r.ods_t == null ? '–' : r.ods_t.toFixed(2)}</td>
               <td className={r.ft === b.ft ? 'best' : ''}>{f4(r.ft)}</td>
+              {paired.length > 0 && (rank[m.id]
+                ? <td className={`pair ${rank[m.id][0] === rank[m.id][1] ? 'same' : 'off'}`}>{rank[m.id][0]} <span className="muted">/</span> {rank[m.id][1]}</td>
+                : <td className="muted">–</td>)}
+              {ref && (rank[m.id]
+                ? <td className="pair">{(r.ods / ref.ods).toFixed(3)} <span className="muted">/</span> {(r.paper / ref.paper).toFixed(3)}</td>
+                : <td className="muted">–</td>)}
             </tr>
           ))}
         </tbody>
       </table>
+      {cc && cc.n > 0 && (
+        <p className={`rank-summary ${cc.same === cc.n ? 'same' : ''}`}>
+          {t('cmp.rank_summary').replace('{c}', cc.same).replace('{n}', cc.n).replace('{src}', src)}
+        </p>
+      )}
+      {paired.length > 0 && <p className="muted small">{t(group === 'grid' ? 'cmp.rank_note_grid' : 'cmp.rank_note')}</p>}
       <p className="muted small">{t('cmp.sim_note')}</p>
     </>
   )
 }
 
-function MethodPaper({ entries, focus, onFocus, label }) {
+function MethodPaper({ ds: ds0, entries, focus, onFocus, label }) {
   const { t, pick } = useI18n()
-  const [ds, setDs] = useState('bsds500')
+  const [ds, setDs] = useState(ds0 ?? 'bsds500')
   const d = DATASETS.find((x) => x.id === ds)
   const rows = entries.filter((m) => TABLE56[ds][m.table])
   const b = (k) => Math.max(...rows.map((m) => TABLE56[ds][m.table][k][0]))
@@ -158,7 +209,7 @@ function PerImageTable({ entries, setResult, labels, focus, onFocus, label }) {
   )
 }
 
-export default function CompareTables({ group, entries, summaries, setResult, tIndex, scopeLabel, sampleLabels, focus, onFocus, label }) {
+export default function CompareTables({ group, ds, entries, summaries, setResult, tIndex, scopeLabel, sampleLabels, focus, onFocus, label }) {
   const { t } = useI18n()
   const [tab, setTab] = useState('sim')
   const props = { entries, focus, onFocus, label }
@@ -170,8 +221,8 @@ export default function CompareTables({ group, entries, summaries, setResult, tI
         ))}
       </div>
       <div className="info-body">
-        {tab === 'sim' && <SimTable {...props} summaries={summaries} tIndex={tIndex} scopeLabel={scopeLabel} />}
-        {tab === 'paper' && group === 'method' && <MethodPaper {...props} />}
+        {tab === 'sim' && <SimTable {...props} group={group} ds={ds} summaries={summaries} tIndex={tIndex} scopeLabel={scopeLabel} />}
+        {tab === 'paper' && group === 'method' && <MethodPaper key={ds} {...props} ds={ds} />}
         {tab === 'paper' && group === 'ablation' && <AblationPaper {...props} />}
         {tab === 'paper' && group === 'grid' && <GridPaper {...props} />}
         {tab === 'per_image' && <PerImageTable {...props} setResult={setResult} labels={sampleLabels} />}

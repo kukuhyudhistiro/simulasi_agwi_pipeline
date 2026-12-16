@@ -78,7 +78,7 @@ export const ENTRY_INFO = {
   A0_GWi_static: L('GWi statis, λ 4', 'Static GWi, λ 4', 'Tanpa adaptasi, frekuensi tinggi (= GWi).', 'No adaptation, high frequency (= GWi).'),
   A13_cdf: L('ρ_L dinormalisasi rank', 'Rank-normalised activity', 'ρ_L diganti CDF-nya, sehingga sigmoid bekerja di seluruh rentang.', 'ρ_L replaced by its CDF, so the sigmoid acts across its full range.'),
   A9_rho_edgemap: L('ρ_L sebagai peta tepi', 'Activity as edge map', 'ρ_L sendiri dievaluasi sebagai peta tepi (run_rho_as_edgemap).', 'ρ_L itself evaluated as the edge map (run_rho_as_edgemap).'),
-  A7_rho_shuffle: L('ρ_L dipermutasi', 'Activity permuted', 'Kontrol negatif: ρ_L diacak spasial (seed 0), distribusinya tetap.', 'Negative control: ρ_L spatially shuffled (seed 0), its distribution kept.'),
+  A7_rho_shuffle: L('ρ_L dipermutasi spasial', 'Activity spatially permuted', 'Kontrol negatif: ρ_L diacak spasial (seed 0), distribusinya tetap.', 'Negative control: ρ_L spatially shuffled (seed 0), its distribution kept.'),
   A1_AGWi_full: L('A-GWi penuh', 'A-GWi, full', 'Acuan Tabel 8 (= A-GWi Tabel 2).', 'Reference of Table 8 (= A-GWi, Table 2).'),
   A12_static_fmin: L('Kernel statis di f_min', 'Static kernel at f_min', 'Tanpa adaptasi, frekuensi rendah: f 0.05, σ 0.1873906/0.05.', 'No adaptation, low frequency: f 0.05, σ 0.1873906/0.05.'),
   A8_rho_variance: L('ρ_L dari varians lokal', 'Activity from local variance', 'Estimator ρ_L non-gradien (estimate_density_variance).', 'Non-gradient ρ_L estimator (estimate_density_variance).'),

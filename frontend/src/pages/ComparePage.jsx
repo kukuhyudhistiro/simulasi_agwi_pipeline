@@ -272,7 +272,7 @@ export default function ComparePage({ pl }) {
       </div>
       <div className="cmp-lower">
         <FocusView pl={pl} cmp={cmp} id={fid} tIndex={tIndex} label={labels[fid] ?? fid} />
-        <CompareTables group={group} entries={all} summaries={summaries} setResult={cmp.setRes} tIndex={tIndex}
+        <CompareTables group={group} ds={cmp.setGroup} entries={all} summaries={summaries} setResult={cmp.setRes} tIndex={tIndex}
           scopeLabel={scopeLabel} sampleLabels={sampleLabels} focus={fid} label={label}
           onFocus={(id) => setFocus((f) => ({ ...f, [group]: id }))} />
       </div>

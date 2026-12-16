@@ -1,5 +1,5 @@
 {
-  "comment": "Bundled samples. Read by python/agwi/images.py, the Pyodide worker and the UI. BSDS500 PNGs are the libjpeg-turbo decode of the official JPEGs (copied from simulasi_pipeline_gwiodps).",
+  "comment": "Bundled samples. Read by python/agwi/images.py, the Pyodide worker and the UI. Written by python/tools/import_bsds.py (BSDS500 PNG = libjpeg-turbo decode of the official JPEG), import_uded.py, import_corn.py and precompute_compare.py (`compare`).",
   "samples": {
     "jagung3": {
       "file": "jagung3.png",
@@ -38,8 +38,8 @@
       "sha256_jpeg": "b98bff045cc2fca3011e11d437b11e9ad564c305f5e75aeed8cf1e99b23d2076",
       "sha256_rgb": "f50c3352d4d4789b2bb58edaebda1d20fc6f03e770a33e908b0880c64c31e701",
       "note": {
-        "id": "BSDS500 test #3063, citra Gambar 8 dan 10 naskah A-GWi. Ukuran asli; GT dihitung per anotator seperti protokol §4.2.",
-        "en": "BSDS500 test #3063, an image of Figure 8 and 10 of the A-GWi manuscript. Original size; GT counted per annotator as in the Section 4.2 protocol."
+        "id": "BSDS500 test #3063, citra Gambar 8 naskah A-GWi (juga Gambar 10 menurut scripts/generate_final_figures.py; naskah tidak menyebut ID citra Gambar 10). Ukuran asli; GT dihitung per anotator seperti protokol §4.2.",
+        "en": "BSDS500 test #3063, an image of Figure 8 of the A-GWi manuscript (also Figure 10 according to scripts/generate_final_figures.py; the manuscript names no image for Figure 10). Original size; GT counted per annotator as in the Section 4.2 protocol."
       },
       "compare": "compare/bsds500_3063.json"
     },
@@ -63,8 +63,8 @@
       "sha256_jpeg": "586afdd37df42107807307b75ae03e42c68fe6c813792a85c8ec1daffb71c598",
       "sha256_rgb": "7ef578845465d54262bbec73c7b775dbbdc6fbe1488294825346bfa5baccf3e2",
       "note": {
-        "id": "BSDS500 test #29030, citra Gambar 8 dan 10 naskah A-GWi. Ukuran asli; GT dihitung per anotator seperti protokol §4.2.",
-        "en": "BSDS500 test #29030, an image of Figure 8 and 10 of the A-GWi manuscript. Original size; GT counted per annotator as in the Section 4.2 protocol."
+        "id": "BSDS500 test #29030, citra Gambar 8 naskah A-GWi (juga Gambar 10 menurut scripts/generate_final_figures.py; naskah tidak menyebut ID citra Gambar 10). Ukuran asli; GT dihitung per anotator seperti protokol §4.2.",
+        "en": "BSDS500 test #29030, an image of Figure 8 of the A-GWi manuscript (also Figure 10 according to scripts/generate_final_figures.py; the manuscript names no image for Figure 10). Original size; GT counted per annotator as in the Section 4.2 protocol."
       },
       "compare": "compare/bsds500_29030.json"
     },
@@ -130,8 +130,8 @@
       "source": "xavysp/UDED@392e215 imgs/04-0896x4.png, gt/04-0896x4.png (copied unchanged)",
       "sha256_png": "19bad5595a3bf043aed9786ff4423160c7212b6fa15e832a1a49d7caba906dbf",
       "note": {
-        "id": "UDED 04-0896x4 (asal: DIV2K), citra Gambar 9 naskah A-GWi; 1 anotator. Dari github.com/xavysp/UDED (MIT; untuk riset dan akademik), Soria dkk., ICCVW 2023.",
-        "en": "UDED 04-0896x4 (origin: DIV2K), an image of Figure 9 of the A-GWi manuscript; one annotator. From github.com/xavysp/UDED (MIT; for research and academic use), Soria et al., ICCVW 2023."
+        "id": "UDED 04-0896x4, citra Gambar 9 naskah A-GWi (juga Gambar 10 menurut scripts/generate_final_figures.py); 1 anotator. UDED: rujukan [37] naskah, github.com/xavysp/UDED (MIT; untuk riset dan akademik).",
+        "en": "UDED 04-0896x4, an image of Figure 9 of the A-GWi manuscript (also Figure 10 according to scripts/generate_final_figures.py); one annotator. UDED: reference [37] of the manuscript, github.com/xavysp/UDED (MIT; for research and academic use)."
       },
       "compare": "compare/uded_04.json"
     },
@@ -149,8 +149,8 @@
       "source": "xavysp/UDED@392e215 imgs/05-WIREFRAME-2.png, gt/05-WIREFRAME-2.png (copied unchanged)",
       "sha256_png": "976ca00658a6bf5de0735f852d970dd0a39ef0a60b2dec0c3248e5ff1773caf8",
       "note": {
-        "id": "UDED 05-WIREFRAME-2 (asal: Wireframe), citra Gambar 9 naskah A-GWi; 1 anotator. Dari github.com/xavysp/UDED (MIT; untuk riset dan akademik), Soria dkk., ICCVW 2023.",
-        "en": "UDED 05-WIREFRAME-2 (origin: Wireframe), an image of Figure 9 of the A-GWi manuscript; one annotator. From github.com/xavysp/UDED (MIT; for research and academic use), Soria et al., ICCVW 2023."
+        "id": "UDED 05-WIREFRAME-2, citra Gambar 9 naskah A-GWi; 1 anotator. UDED: rujukan [37] naskah, github.com/xavysp/UDED (MIT; untuk riset dan akademik).",
+        "en": "UDED 05-WIREFRAME-2, an image of Figure 9 of the A-GWi manuscript; one annotator. UDED: reference [37] of the manuscript, github.com/xavysp/UDED (MIT; for research and academic use)."
       },
       "compare": "compare/uded_05.json"
     },
@@ -168,8 +168,8 @@
       "source": "xavysp/UDED@392e215 imgs/28-img_043_SRF_2_HR.png, gt/28-img_043_SRF_2_HR.png (copied unchanged)",
       "sha256_png": "6de39e5a201c272897f237529365fab8f797b645144efd02edb0eb69547980e2",
       "note": {
-        "id": "UDED 28-img_043_SRF_2_HR (asal: Urban100 (SelfExSR)), citra Gambar 9 naskah A-GWi; 1 anotator. Dari github.com/xavysp/UDED (MIT; untuk riset dan akademik), Soria dkk., ICCVW 2023.",
-        "en": "UDED 28-img_043_SRF_2_HR (origin: Urban100 (SelfExSR)), an image of Figure 9 of the A-GWi manuscript; one annotator. From github.com/xavysp/UDED (MIT; for research and academic use), Soria et al., ICCVW 2023."
+        "id": "UDED 28-img_043_SRF_2_HR, citra Gambar 9 naskah A-GWi; 1 anotator. UDED: rujukan [37] naskah, github.com/xavysp/UDED (MIT; untuk riset dan akademik).",
+        "en": "UDED 28-img_043_SRF_2_HR, an image of Figure 9 of the A-GWi manuscript; one annotator. UDED: reference [37] of the manuscript, github.com/xavysp/UDED (MIT; for research and academic use)."
       },
       "compare": "compare/uded_28.json"
     },
@@ -185,8 +185,8 @@
       "source": "corn_dataset/UV/UV (1).png (author's data), decoded with cv2.imread",
       "sha256_source": "fc08a1ef0ed6edbccfa45d7fe50a4410d33f257bfdb25107f4070c75dd2f44e8",
       "note": {
-        "id": "Jagung pipil di bawah sinar UV: aplikasi hilir naskah (§6, penghitungan butir dan skrining aflatoksin). Tanpa GT, jadi Stage 7 dan kurva PR tidak tersedia.",
-        "en": "Shelled maize under UV light: the manuscript's downstream application (Section 6, kernel counting and aflatoxin screening). No GT, so Stage 7 and PR curves are not available."
+        "id": "Jagung pipil di bawah sinar UV, data penulis: aplikasi hilir yang disebut naskah (§6: penghitungan butir dan skrining aflatoksin pada jagung pipil), belum dievaluasi di naskah (§5.8). Tanpa GT, jadi Stage 7 dan kurva PR tidak tersedia.",
+        "en": "Shelled maize under UV light, the author's data: the downstream application named in the manuscript (Section 6: kernel counting and aflatoxin screening in shelled corn), not evaluated there (Section 5.8). No GT, so Stage 7 and PR curves are not available."
       }
     },
     "corn_uv_2": {
@@ -201,8 +201,8 @@
       "source": "corn_dataset/UV/UV (2).png (author's data), decoded with cv2.imread",
       "sha256_source": "f039f19de10b6105c8518fba13c380e4f4b35aa90cb67167d93b20dee5021467",
       "note": {
-        "id": "Jagung pipil di bawah sinar UV: aplikasi hilir naskah (§6, penghitungan butir dan skrining aflatoksin). Tanpa GT, jadi Stage 7 dan kurva PR tidak tersedia.",
-        "en": "Shelled maize under UV light: the manuscript's downstream application (Section 6, kernel counting and aflatoxin screening). No GT, so Stage 7 and PR curves are not available."
+        "id": "Jagung pipil di bawah sinar UV, data penulis: aplikasi hilir yang disebut naskah (§6: penghitungan butir dan skrining aflatoksin pada jagung pipil), belum dievaluasi di naskah (§5.8). Tanpa GT, jadi Stage 7 dan kurva PR tidak tersedia.",
+        "en": "Shelled maize under UV light, the author's data: the downstream application named in the manuscript (Section 6: kernel counting and aflatoxin screening in shelled corn), not evaluated there (Section 5.8). No GT, so Stage 7 and PR curves are not available."
       }
     },
     "corn_nonuv_1": {
@@ -217,8 +217,8 @@
       "source": "corn_dataset/NONUV/NONUV (1).png (author's data), decoded with cv2.imread",
       "sha256_source": "790bdd7b37f446196b0a5d58523e081159e67dea6378f153afb015e706c1e6d6",
       "note": {
-        "id": "Jagung pipil cahaya biasa (non-UV): aplikasi hilir naskah (§6, penghitungan butir dan skrining aflatoksin). Tanpa GT, jadi Stage 7 dan kurva PR tidak tersedia.",
-        "en": "Shelled maize under normal (non-UV) light: the manuscript's downstream application (Section 6, kernel counting and aflatoxin screening). No GT, so Stage 7 and PR curves are not available."
+        "id": "Jagung pipil cahaya biasa (non-UV), data penulis: aplikasi hilir yang disebut naskah (§6: penghitungan butir dan skrining aflatoksin pada jagung pipil), belum dievaluasi di naskah (§5.8). Tanpa GT, jadi Stage 7 dan kurva PR tidak tersedia.",
+        "en": "Shelled maize under normal (non-UV) light, the author's data: the downstream application named in the manuscript (Section 6: kernel counting and aflatoxin screening in shelled corn), not evaluated there (Section 5.8). No GT, so Stage 7 and PR curves are not available."
       }
     },
     "corn_nonuv_2": {
@@ -233,8 +233,8 @@
       "source": "corn_dataset/NONUV/NONUV (2).png (author's data), decoded with cv2.imread",
       "sha256_source": "476eb2062186aebb9f7b353ada3740fc02a072b02e6f1a6f31a275cfd174127c",
       "note": {
-        "id": "Jagung pipil cahaya biasa (non-UV): aplikasi hilir naskah (§6, penghitungan butir dan skrining aflatoksin). Tanpa GT, jadi Stage 7 dan kurva PR tidak tersedia.",
-        "en": "Shelled maize under normal (non-UV) light: the manuscript's downstream application (Section 6, kernel counting and aflatoxin screening). No GT, so Stage 7 and PR curves are not available."
+        "id": "Jagung pipil cahaya biasa (non-UV), data penulis: aplikasi hilir yang disebut naskah (§6: penghitungan butir dan skrining aflatoksin pada jagung pipil), belum dievaluasi di naskah (§5.8). Tanpa GT, jadi Stage 7 dan kurva PR tidak tersedia.",
+        "en": "Shelled maize under normal (non-UV) light, the author's data: the downstream application named in the manuscript (Section 6: kernel counting and aflatoxin screening in shelled corn), not evaluated there (Section 5.8). No GT, so Stage 7 and PR curves are not available."
       }
     }
   }

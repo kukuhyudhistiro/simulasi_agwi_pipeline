@@ -54,7 +54,7 @@
     "body": "This app runs the A-GWi pipeline stage by stage. Each stage shows the formulas of the paper, the resulting maps, a numerical trace for one pixel, and the Python code that actually runs. The numbers come from the reference scripts methods_v2.py and evaluate_v2.py of the localgradientactivity- repository (commit ed5ce90), run in the browser with Pyodide. The per-pixel convolution uses a vectorized form of _agwi_svc (Numba is not available in Pyodide) that is bit-identical to the original.",
     "sources": "Sources",
     "compare": "The Comparison & Ablation page computes the 6 methods of Table 5, the ablation variants of Table 8 and the Table 4 grid on the chosen image, checks the maps against the native maps (SHA-256), and shows the manuscript's numbers next to them. PR curves of the bundled samples come from a native precomputation that can be recomputed in the browser.",
-    "samples": "Samples: BSDS500 (official BSR archive, Arbeláez et al.), UDED (github.com/xavysp/UDED, Soria et al., ICCVW 2023; MIT, for research and academic use; images originate from DIV2K, Wireframe and Urban100), the author's maize photos, and synthetic images."
+    "samples": "Samples: BSDS500 (official BSR archive; Arbelaez et al., reference [38] of the manuscript), UDED (github.com/xavysp/UDED; Soria et al., reference [37] of the manuscript; MIT licence, for research and academic use), the author's maize photos (the downstream application named in Section 6 of the manuscript, not evaluated there), and synthetic images made by the app."
   },
   "frame": {
     "rgb": "RGB image",
@@ -90,12 +90,12 @@
   },
   "visual": {
     "computing": "Computing…",
-    "no_he": "No-HE mode (ablation A4): I_norm = I_gray/255, this step is skipped.",
+    "no_he": "No-HE mode (variant A4 of run_ablation.py, not in Table 8): I_norm = I_gray/255, this step is skipped.",
     "clipped": "colors clipped at the 99.5th percentile",
     "threshold": "Threshold",
     "no_gt": "This image has no GT, so matching and P/R/F are not computed.",
     "best": "Best on this image",
-    "single_image": "Numbers of one image, not the dataset ODS/OIS/AP of the manuscript (aggregated over all test images of BSDS500, BIPED, UDED).",
+    "single_image": "Numbers of one image, not the dataset ODS/OIS/AP of the manuscript (aggregated over the 200 BSDS500 test images in Table 5 and the 30 UDED images in Table 6).",
     "fidelity": "identical to methods_v2",
     "multi_gt": "GT from {n} annotators, counted as in the manuscript protocol: R sums the matched GT pixels per annotator (sumR = GT pixels of all annotators); a prediction counts as correct if it matches at least one annotator. The map shows the union of the GTs.",
     "pending": "This stage's visualization is built in Step {n} of the work plan. The formulas, paper-vs-code notes and Algorithm 1 can already be read in the right panel.",
@@ -104,19 +104,19 @@
     "sobel_note": "Kernel from cv2.getDerivKernels; image borders use reflect-101 (OpenCV default).",
     "robust_view": "Contrast view (99.5th percentile)",
     "above_center": "pixels with ρ_L > ρ_c:",
-    "rho_paper": "Paper (BSDS500, whole test set): median ρ_L ≈ 0.091 (text; Fig. 5: 0.087; Fig. 7: 0.096), far below ρ_c = 0.5. The numbers above are for this image only.",
+    "rho_paper": "Manuscript Section 3.3.1: the median of ρ_L on BSDS500 is 0.091, far below ρ_c = 0.5. The numbers above are for this image only.",
     "pixel": "Pixel",
-    "sigmoid_paper": "Paper: at the median ρ_L = 0.091 the sigmoid argument is 25 × (0.091 − 0.5) = −10.2, so S ≈ 3.6·10⁻⁵ and f₀ ≈ f_min.",
+    "sigmoid_paper": "Manuscript Section 3.3.1: at the median ρ_L = 0.091 the sigmoid argument is −10.2, so in practice most pixels receive f₀ close to f_min. Computed: S(−10.2) ≈ 3.6·10⁻⁵.",
     "at_fmin": "pixels with f₀ within 1 % of the range from f_min",
     "above_mid": "f₀ above the midpoint",
     "f0_paper": "Paper §5.3: 92.8 % of BSDS500 pixels lie within 1 % of f_min (definition from scripts/diagnose_adaptation.py: f₀ < f_min + 0.01·(f_max − f_min)).",
-    "sigma_note": "Paper §3.3.2: σ ranges over 0.42–3.75 pixels for f₀ ∈ [0.05, 0.45]. At f_min, σ_y = 7.5 px is far wider than the 7×7 window.",
-    "envelope_note": "At f_min, λ = 20 px: the 7×7 window holds about a third of a carrier period, so the kernel acts like a first-derivative filter. At f_max, λ ≈ 2.2 px and the envelope is narrow. Note T5: the paper's 88 %/11 % envelope mass inside the window could not be reproduced (see the Formula panel, Eq. 8).",
+    "sigma_note": "From Eq. (8) with c = 0.1874: σ = 0.42–3.75 pixels for f₀ ∈ [0.05, 0.45]. At f_min, σ_y = 7.5 px is far wider than the 7×7 window (manuscript Section 3.3.2: the 7×7 window truncates the envelope).",
+    "envelope_note": "At f_min, λ = 1/f₀ = 20 px: the 7×7 window holds only about a third of a carrier period. At f_max, λ ≈ 2.2 px and the envelope is narrow. Manuscript Section 3.3.2 states that the window retains 88 % of the envelope mass at f_max and 11 % at f_min; the app computes (envelope sum inside 7×7 over the full integral) about 100 % and 23 % (see the Formula panel, Eq. 8).",
     "m_row": "m (row offset)",
     "n_col": "n (column offset)",
-    "axis_note": "As in _agwi_svc: x in the code = m = ROW offset, so at θ = 0 the carrier runs downwards and responds to horizontal edges. Static GWi (Paper 1) uses x = column; the maximum over θ is the same, per-θ labels shift θ → 90° − θ.",
+    "axis_note": "As in _agwi_svc: x in the code = m = ROW offset, so at θ = 0 the carrier runs downwards and responds to horizontal edges. The static GWi of this manuscript (run_gwi → gabor_imaginary) uses x = column; the maximum over θ is the same, per-θ labels shift θ → 90° − θ.",
     "bank_note": "Kernels are not normalized (Table 2). The norm changes with θ because of the discrete 7×7 sampling.",
-    "norm_note": "Paper §3.5: L2 norm 3.010 at f_min and 0.030 at f_max. Both hold at θ = 0°. At f_max the norm depends strongly on θ (0.48 at 22.5°, 0.30 at 45°): σ_x = 0.42 px is very narrow, and at θ = 0° every tap with a non-zero carrier lies at |m′| ≥ 1, where the envelope is only ≈ 0.06; at oblique θ there are taps with |m′| < 1.",
+    "norm_note": "Manuscript Section 3.5: L2 norm 3.010 at f_min and 0.030 at f_max. Both values hold at θ = 0° and 90°. At f_max the norm depends strongly on θ (0.48 at 22.5°, 0.30 at 45°): σ_x = 0.42 px is very narrow, and at θ = 0° every tap with a non-zero carrier lies at |m′| ≥ 1, where the envelope is only ≈ 0.06; at oblique θ there are taps with |m′| < 1.",
     "window": "Window",
     "window_note": "The running sum is computed in the browser from Python values; the official R_θ comes from agwi.vec (identical to _agwi_svc).",
     "wheel_pixel": "|R_θ| at the selected pixel",
@@ -141,7 +141,8 @@
   "code": {
     "verbatim": "verbatim lga/ code (localgradientactivity- repository)",
     "viz_layer": "visualization layer (agwi), checked against lga/",
-    "protocol_note": "Stage 7 is not part of Algorithm 1; it is the evaluation protocol of §4.2."
+    "protocol_note": "Stage 7 is not part of Algorithm 1; it is the evaluation protocol of §4.2.",
+    "algo_eq_note": "Printed as in the manuscript. The equation labels of the manuscript's Algorithm 1 are printed one line below the line they belong to (e.g. \"Eq. (7)\" is on line 5, while Eq. (7) is the f₀ formula of line 4). The other panels use the equation numbers of the text."
   },
   "param": {
     "preset": "Setting",
@@ -188,7 +189,7 @@
     "contact_px": "contact-line pixels",
     "grain_note": "Port of synthetic_tray (ptbm_v2.py), 480×360; same seed → same image.",
     "group_demo": "Demo",
-    "group_bsds500": "BSDS500 test (manuscript Figures 8 and 10)",
+    "group_bsds500": "BSDS500 test (manuscript Figure 8)",
     "annotators": "annotators",
     "jpeg_badge": "JPEG: decoder may differ",
     "jpeg_note": "JPEG is decoded by OpenCV in the browser (Pyodide build); native OpenCV may use another JPEG library, so pixels and numbers can differ slightly. For identical numbers, upload a PNG.",
@@ -243,7 +244,7 @@
     "group_ablation": "Ablation (Table 8)",
     "group_grid": "Parameter grid (Table 4)",
     "group_note_method": "The six methods of Table 3 with the same preprocessing, border, thinning and threshold sweep. Canny = run_canny_gm and PC λ_min = 3 as in Table 3. Rows marked * are the variants the public code calls (run_canny_soft; run_pc default λ_min 6). Reproduction on the 200 BSDS500 test images: Canny GM, Sobel, GWC, GWi and A-GWi equal Table 5 to 3 decimals; the PC numbers of Table 5 (0.524/0.542/0.417) come from λ_min 6 (0.524/0.542/0.417), while λ_min 3 gives 0.509/0.523/0.450.",
-    "group_note_ablation": "Variants of Table 8 (main finding of Section 5.3: with Table 2, 92.8 % of pixels get f₀ within 1 % of f_min, so A-GWi is almost a static kernel at f_min). Rows marked * are other variants of run_ablation.py, not in Table 8.",
+    "group_note_ablation": "Table 8 variants. Finding of Section 5.3: with Table 2, 92.8 % of pixels receive f₀ within 1 % of the lower bound, and a static kernel at f_min reaches ODS 0.535 against 0.534 for the full A-GWi (not significant). Rows marked * are other variants of run_ablation.py, not in Table 8.",
     "group_note_grid": "The parameter verification grid of Table 4 (f_min × k_s). The manuscript computed it on the BSDS500 validation split (100 images); here on the chosen image.",
     "scope": "Scope",
     "scope_image": "This image",
@@ -293,6 +294,14 @@
     "paper_source4": "Table 4 of the manuscript: BSDS500 validation split, 100 images. Copied, not computed by the app.",
     "paper_notes_grid": "† the setting used in the manuscript (Table 2). Difference f_min 0.05 vs 0.08 = 0.002, standard error ≈ 0.012.",
     "per_image_note": "Best F of each image (per-image OIS). Bold: best per image.",
-    "per_image_need_set": "Choose the pooled BSDS500 scope to see per-image values."
+    "per_image_need_set": "Choose a pooled scope to see per-image values.",
+    "table": "Table",
+    "sim_vs_paper": "simulation / manuscript",
+    "rank_head": "ODS rank",
+    "rank_title": "ODS rank among the entries that appear in the manuscript's table (1 = highest). Green: same as the manuscript.",
+    "ratio_title": "ODS divided by the reference ODS (A-GWi; for the grid: the Table 2 setting marked †), computed separately for the simulation and the manuscript.",
+    "rank_summary": "ODS order: {c} of {n} pairs of entries ordered as in the manuscript ({src}).",
+    "rank_note": "Absolute numbers differ from the manuscript because the images differ (a few sample images vs the whole dataset). What is compared is the order and the ratios. With only a few images, entries with close ODS can swap places. On the 200 BSDS500 test images, the order of the six Table 5 methods equals the manuscript's (docs/00_RENCANA_KERJA.md §5f).",
+    "rank_note_grid": "Absolute numbers differ from the manuscript because the images differ; Table 4 was computed on the BSDS500 validation split (100 images). What is compared is the order and the ratios."
   }
 }

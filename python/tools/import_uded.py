@@ -26,12 +26,10 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 from lga.evaluate_v2 import load_gt_png  # noqa: E402
 
 COMMIT = "392e215f9cfffc0da6fcf102bfb048ee4dd71f96"
-# Figure 9 of the manuscript; origin read from the UDED file names
-IDS = {
-    "04-0896x4": ("DIV2K", "DIV2K"),
-    "05-WIREFRAME-2": ("Wireframe", "Wireframe"),
-    "28-img_043_SRF_2_HR": ("Urban100 (SelfExSR)", "Urban100 (SelfExSR)"),
-}
+# Figure 9 of the manuscript. Figure 10 names no image in the manuscript;
+# scripts/generate_final_figures.py (PARAM_MAP_SAMPLES) uses 04-0896x4 for it.
+IDS = ["04-0896x4", "05-WIREFRAME-2", "28-img_043_SRF_2_HR"]
+FIG10 = {"04-0896x4"}
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 SAMPLES = ROOT / "frontend" / "public" / "samples"
 MANIFEST = SAMPLES / "manifest.json"
@@ -46,7 +44,7 @@ def default_pixel(gt) -> list[int]:
 
 def build(src: pathlib.Path):
     files, entries = {}, {}
-    for n, (origin, origin_en) in IDS.items():
+    for n in IDS:
         img_b = (src / "imgs" / f"{n}.png").read_bytes()
         gt_b = (src / "gt" / f"{n}.png").read_bytes()
         rgb = cv2.cvtColor(cv2.imread(str(src / "imgs" / f"{n}.png")), cv2.COLOR_BGR2RGB)
@@ -62,10 +60,12 @@ def build(src: pathlib.Path):
             source=f"xavysp/UDED@{COMMIT[:7]} imgs/{n}.png, gt/{n}.png (copied unchanged)",
             sha256_png=hashlib.sha256(img_b).hexdigest(),
             note={
-                "id": f"UDED {n} (asal: {origin}), citra Gambar 9 naskah A-GWi; 1 anotator. Dari "
-                      "github.com/xavysp/UDED (MIT; untuk riset dan akademik), Soria dkk., ICCVW 2023.",
-                "en": f"UDED {n} (origin: {origin_en}), an image of Figure 9 of the A-GWi manuscript; one "
-                      "annotator. From github.com/xavysp/UDED (MIT; for research and academic use), Soria et al., ICCVW 2023.",
+                "id": f"UDED {n}, citra Gambar 9 naskah A-GWi"
+                      + (" (juga Gambar 10 menurut scripts/generate_final_figures.py)" if n in FIG10 else "")
+                      + "; 1 anotator. UDED: rujukan [37] naskah, github.com/xavysp/UDED (MIT; untuk riset dan akademik).",
+                "en": f"UDED {n}, an image of Figure 9 of the A-GWi manuscript"
+                      + (" (also Figure 10 according to scripts/generate_final_figures.py)" if n in FIG10 else "")
+                      + "; one annotator. UDED: reference [37] of the manuscript, github.com/xavysp/UDED (MIT; for research and academic use).",
             },
         )
     return files, entries

@@ -93,8 +93,8 @@
     }
    ],
    "code_note": {
-    "id": "HistEq = cv2.equalizeHist. Paper 1 (GWi+ODPS) memakai PIL ImageOps.equalize; keduanya tidak selalu memberi level yang sama.",
-    "en": "HistEq = cv2.equalizeHist. Paper 1 (GWi+ODPS) uses PIL ImageOps.equalize; the two do not always give the same levels."
+    "id": "HistEq = cv2.equalizeHist (OpenCV), dipanggil pada citra uint8 hasil Pers. (1).",
+    "en": "HistEq = cv2.equalizeHist (OpenCV), applied to the uint8 image of Eq. (1)."
    },
    "code": {
     "file": "lga/methods_v2.py",
@@ -310,8 +310,8 @@
     }
    ],
    "code_note": {
-    "id": "Median ρ_L di BSDS500 sekitar 0.09 (teks 0.091; Gbr. 5: 0.087; Gbr. 7: 0.096), jadi argumen sigmoid ≈ 25·(0.091 − 0.5) = −10.2 dan sebagian besar piksel mendapat f₀ ≈ f_min (§5.3: 92.8 % dalam 1 % dari f_min).",
-    "en": "The median of ρ_L on BSDS500 is about 0.09 (text 0.091; Fig. 5: 0.087; Fig. 7: 0.096), so the sigmoid argument is ≈ 25·(0.091 − 0.5) = −10.2 and most pixels get f₀ ≈ f_min (§5.3: 92.8 % within 1 % of f_min)."
+    "id": "Naskah §3.3.1: median ρ_L di BSDS500 = 0.091, jadi argumen sigmoid di median = 25·(0.091 − 0.5) = −10.2 dan dalam praktik sebagian besar piksel mendapat f₀ dekat f_min (§5.3: 92.8 % piksel dalam 1 % dari batas bawah).",
+    "en": "Manuscript Section 3.3.1: the median of ρ_L on BSDS500 is 0.091, so the sigmoid argument at the median is 25·(0.091 − 0.5) = −10.2 and in practice most pixels receive f₀ close to f_min (Section 5.3: 92.8 % of pixels within 1 % of the lower bound)."
    },
    "code": {
     "file": "lga/methods_v2.py",
@@ -351,7 +351,7 @@
     }
    ],
    "code_note": {
-    "id": "Kode: SIGMA_COEF['paper'] = 0.187391. Naskah menyebut jendela 7×7 menyimpan 88 % massa envelope di f_max dan 11 % di f_min; perhitungan langsung (jumlah envelope dalam 7×7 dibanding integral penuh) memberi ±100 % dan ±23 %, dan repo tidak memuat skrip angka itu.",
+    "id": "Kode: SIGMA_COEF['paper'] = 0.187391. Naskah menyebut jendela 7×7 menyimpan 88 % massa envelope di f_max dan 11 % di f_min; perhitungan langsung (jumlah envelope dalam 7×7 dibanding integral penuh) memberi ≈ 100 % dan ≈ 23 %, dan repo tidak memuat skrip angka itu.",
     "en": "Code: SIGMA_COEF['paper'] = 0.187391. The paper says the 7×7 window keeps 88 % of the envelope mass at f_max and 11 % at f_min; a direct computation (envelope sum inside 7×7 over the full integral) gives about 100 % and 23 %, and the repository has no script for those figures."
    },
    "code": {
@@ -467,8 +467,8 @@
     }
    ],
    "code_note": {
-    "id": "Kernel tidak dinormalisasi: norma L2-nya 3.010 di f_min dan 0.030 di f_max (§3.5), sehingga amplitudo respons ikut berubah dengan ρ_L. Varian A11 menormalkan L2. Kedua angka naskah berlaku pada θ = 0°; di f_max norma bergantung kuat pada θ (0.48 pada 22.5°, 0.30 pada 45°) karena σ_x = 0.42 px dan pada θ = 0° semua tap bercarrier ≠ 0 ada di |m′| ≥ 1.",
-    "en": "The kernel is not normalized: its L2 norm is 3.010 at f_min and 0.030 at f_max (§3.5), so the response amplitude changes with ρ_L. Variant A11 applies L2 normalization. Both paper values hold at θ = 0°; at f_max the norm depends strongly on θ (0.48 at 22.5°, 0.30 at 45°) because σ_x = 0.42 px and at θ = 0° every tap with a non-zero carrier lies at |m′| ≥ 1."
+    "id": "Kernel tidak dinormalisasi: norma L2-nya 3.010 di f_min dan 0.030 di f_max (§3.5), sehingga amplitudo respons ikut berubah dengan ρ_L. Varian A11 menormalkan L2. Kedua angka naskah berlaku pada θ = 0° dan 90°; di f_max norma bergantung kuat pada θ (0.48 pada 22.5°, 0.30 pada 45°) karena σ_x = 0.42 px dan pada θ = 0° semua tap bercarrier ≠ 0 ada di |m′| ≥ 1.",
+    "en": "The kernel is not normalized: its L2 norm is 3.010 at f_min and 0.030 at f_max (§3.5), so the response amplitude changes with ρ_L. Variant A11 applies L2 normalization. Both manuscript values hold at θ = 0° and 90°; at f_max the norm depends strongly on θ (0.48 at 22.5°, 0.30 at 45°) because σ_x = 0.42 px and at θ = 0° every tap with a non-zero carrier lies at |m′| ≥ 1."
    },
    "code": {
     "file": "lga/methods_v2.py",
@@ -711,8 +711,8 @@
    "latex": "\\mathrm{ODS} = \\max_t F(t)",
    "symbols": [],
    "code_note": {
-    "id": "Hitungan dijumlah atas citra sebelum P/R/F. Di aplikasi ini hanya satu citra, jadi bukan angka Tabel 5/6.",
-    "en": "Counts are summed over images before P/R/F. This app has one image, so this is not the number of Tables 5/6."
+    "id": "Hitungan dijumlah atas citra sebelum P/R/F. Halaman Pipeline memakai satu citra dan halaman Perbandingan beberapa citra contoh, jadi angkanya bukan angka Tabel 5/6.",
+    "en": "Counts are summed over images before P/R/F. The Pipeline page uses one image and the Comparison page a few sample images, so the numbers are not those of Tables 5/6."
    },
    "code": {
     "file": "lga/evaluate_v2.py",

@@ -54,7 +54,7 @@
     "body": "Aplikasi ini menjalankan pipeline A-GWi tahap demi tahap. Setiap stage menampilkan formula dari naskah, peta hasil, trace angka untuk satu piksel, dan kode Python yang benar-benar dijalankan. Angka dihitung oleh skrip rujukan methods_v2.py dan evaluate_v2.py dari repositori localgradientactivity- (commit ed5ce90), yang dijalankan di browser dengan Pyodide. Konvolusi per piksel memakai bentuk ter-vektorisasi dari _agwi_svc (Numba tidak tersedia di Pyodide) yang identik bit dengan fungsi aslinya.",
     "sources": "Sumber",
     "compare": "Halaman Perbandingan & Ablasi menghitung 6 metode Tabel 5, varian ablasi Tabel 8, dan grid Tabel 4 pada citra terpilih, membandingkan petanya dengan peta native (SHA-256), dan menampilkan angka naskah di sebelahnya. Kurva PR sampel bawaan diambil dari pra-komputasi native yang bisa dihitung ulang di browser.",
-    "samples": "Sampel: BSDS500 (arsip resmi BSR, Arbeláez dkk.), UDED (github.com/xavysp/UDED, Soria dkk., ICCVW 2023; MIT, untuk riset dan akademik; citra berasal dari DIV2K, Wireframe, dan Urban100), foto jagung milik penulis, dan citra sintetis."
+    "samples": "Sampel: BSDS500 (arsip resmi BSR; Arbelaez dkk., rujukan [38] naskah), UDED (github.com/xavysp/UDED; Soria dkk., rujukan [37] naskah; lisensi MIT, untuk riset dan akademik), foto jagung milik penulis (aplikasi hilir yang disebut di §6 naskah, belum dievaluasi di naskah), dan citra sintetis buatan aplikasi."
   },
   "frame": {
     "rgb": "Citra RGB",
@@ -90,12 +90,12 @@
   },
   "visual": {
     "computing": "Menghitung…",
-    "no_he": "Mode Tanpa HE (ablasi A4): I_norm = I_gray/255, tahap ini dilewati.",
+    "no_he": "Mode Tanpa HE (varian A4 di run_ablation.py, tidak ada di Tabel 8): I_norm = I_gray/255, tahap ini dilewati.",
     "clipped": "warna dipotong di persentil 99.5",
     "threshold": "Threshold",
     "no_gt": "Citra ini tidak punya GT, jadi matching dan P/R/F tidak dihitung.",
     "best": "Terbaik di citra ini",
-    "single_image": "Angka satu citra, bukan ODS/OIS/AP dataset di naskah (agregat seluruh citra test BSDS500, BIPED, UDED).",
+    "single_image": "Angka satu citra, bukan ODS/OIS/AP dataset di naskah (agregat 200 citra test BSDS500 di Tabel 5 dan 30 citra UDED di Tabel 6).",
     "fidelity": "identik dengan methods_v2",
     "multi_gt": "GT {n} anotator, dihitung seperti protokol naskah: R menjumlahkan piksel GT yang cocok per anotator (sumR = total piksel GT semua anotator); prediksi dihitung benar bila cocok dengan minimal satu anotator. Peta menampilkan gabungan GT.",
     "pending": "Visualisasi stage ini dibuat pada Langkah {n} rencana kerja. Formula, catatan naskah vs kode, dan Algoritma 1 sudah bisa dibaca di panel kanan.",
@@ -104,19 +104,19 @@
     "sobel_note": "Kernel dari cv2.getDerivKernels; tepi citra memakai reflect-101 (bawaan OpenCV).",
     "robust_view": "Tampilan kontras (persentil 99.5)",
     "above_center": "piksel ρ_L > ρ_c:",
-    "rho_paper": "Naskah (BSDS500, seluruh citra test): median ρ_L ≈ 0.091 (teks; Gbr. 5: 0.087; Gbr. 7: 0.096), jauh di bawah ρ_c = 0.5. Angka di atas hanya untuk citra ini.",
+    "rho_paper": "Naskah §3.3.1: median ρ_L pada BSDS500 = 0.091, jauh di bawah ρ_c = 0.5. Angka di atas hanya untuk citra ini.",
     "pixel": "Piksel",
-    "sigmoid_paper": "Naskah: di median ρ_L = 0.091, argumen sigmoid = 25 × (0.091 − 0.5) = −10.2, sehingga S ≈ 3.6·10⁻⁵ dan f₀ ≈ f_min.",
+    "sigmoid_paper": "Naskah §3.3.1: di median ρ_L = 0.091 argumen sigmoid = −10.2, sehingga dalam praktik sebagian besar piksel mendapat f₀ dekat f_min. Hitungan: S(−10.2) ≈ 3.6·10⁻⁵.",
     "at_fmin": "piksel dengan f₀ dalam 1 % rentang dari f_min",
     "above_mid": "f₀ di atas titik tengah",
     "f0_paper": "Naskah §5.3: 92.8 % piksel BSDS500 berada dalam 1 % dari f_min (definisi dari scripts/diagnose_adaptation.py: f₀ < f_min + 0.01·(f_max − f_min)).",
-    "sigma_note": "Naskah §3.3.2: σ berkisar 0.42–3.75 piksel untuk f₀ ∈ [0.05, 0.45]. Di f_min, σ_y = 7.5 px jauh melebihi jendela 7×7.",
-    "envelope_note": "Di f_min, λ = 20 px: jendela 7×7 hanya memuat sekitar sepertiga periode carrier, jadi kernel bekerja seperti filter turunan pertama. Di f_max, λ ≈ 2.2 px dan envelope sempit. Catatan T5: klaim naskah 88 %/11 % massa envelope di dalam jendela belum dapat direproduksi (lihat panel Formula, Pers. 8).",
+    "sigma_note": "Dari Pers. (8) dengan c = 0.1874: σ = 0.42–3.75 piksel untuk f₀ ∈ [0.05, 0.45]. Di f_min, σ_y = 7.5 px jauh melebihi jendela 7×7 (naskah §3.3.2: jendela 7×7 memotong envelope).",
+    "envelope_note": "Di f_min, λ = 1/f₀ = 20 px: jendela 7×7 hanya memuat sekitar sepertiga periode carrier. Di f_max, λ ≈ 2.2 px dan envelope sempit. Naskah §3.3.2 menyebut jendela menyimpan 88 % massa envelope di f_max dan 11 % di f_min; hitungan aplikasi (jumlah envelope di 7×7 dibanding integral penuh) memberi ≈ 100 % dan 23 % (lihat panel Formula, Pers. 8).",
     "m_row": "m (offset baris)",
     "n_col": "n (offset kolom)",
-    "axis_note": "Sesuai _agwi_svc: x di kode = m = offset BARIS, sehingga pada θ = 0 carrier berjalan ke bawah dan merespons tepi horizontal. GWi statis (Paper 1) memakai x = kolom; maksimum lintas θ sama, label per-θ bergeser θ → 90° − θ.",
+    "axis_note": "Sesuai _agwi_svc: x di kode = m = offset BARIS, sehingga pada θ = 0 carrier berjalan ke bawah dan merespons tepi horizontal. GWi statis naskah ini (run_gwi → gabor_imaginary) memakai x = kolom; maksimum lintas θ sama, label per-θ bergeser θ → 90° − θ.",
     "bank_note": "Kernel tidak dinormalisasi (Tabel 2). Norma berubah dengan θ karena sampling diskret 7×7.",
-    "norm_note": "Naskah §3.5: norma L2 3.010 di f_min dan 0.030 di f_max. Keduanya cocok pada θ = 0°. Di f_max norma bergantung kuat pada θ (0.48 pada 22.5°, 0.30 pada 45°): σ_x = 0.42 px sangat sempit, dan pada θ = 0° semua tap dengan carrier ≠ 0 ada di |m′| ≥ 1, tempat envelope hanya ≈ 0.06; pada θ miring ada tap dengan |m′| < 1.",
+    "norm_note": "Naskah §3.5: norma L2 3.010 di f_min dan 0.030 di f_max. Kedua angka itu cocok pada θ = 0° dan 90°. Di f_max norma bergantung kuat pada θ (0.48 pada 22.5°, 0.30 pada 45°): σ_x = 0.42 px sangat sempit, dan pada θ = 0° semua tap dengan carrier ≠ 0 ada di |m′| ≥ 1, tempat envelope hanya ≈ 0.06; pada θ miring ada tap dengan |m′| < 1.",
     "window": "Jendela",
     "window_note": "Jumlah berjalan dihitung di browser dari nilai Python; nilai resmi R_θ dari agwi.vec (identik dengan _agwi_svc).",
     "wheel_pixel": "|R_θ| di piksel terpilih",
@@ -141,7 +141,8 @@
   "code": {
     "verbatim": "kode lga/ verbatim (repo localgradientactivity-)",
     "viz_layer": "lapisan visualisasi (agwi), diperiksa terhadap lga/",
-    "protocol_note": "Stage 7 bukan bagian Algoritma 1; ini protokol evaluasi §4.2."
+    "protocol_note": "Stage 7 bukan bagian Algoritma 1; ini protokol evaluasi §4.2.",
+    "algo_eq_note": "Dicetak seperti di naskah. Keterangan nomor persamaan di Algoritma 1 naskah tercetak satu baris di bawah baris yang dimaksud (mis. \"Eq. (7)\" ada di baris 5, padahal Pers. (7) adalah rumus f₀ di baris 4). Panel lain memakai nomor persamaan di teks."
   },
   "param": {
     "preset": "Setelan",
@@ -188,7 +189,7 @@
     "contact_px": "piksel garis kontak",
     "grain_note": "Port synthetic_tray (ptbm_v2.py), 480×360; seed sama → citra sama.",
     "group_demo": "Demo",
-    "group_bsds500": "BSDS500 test (Gambar 8 dan 10 naskah)",
+    "group_bsds500": "BSDS500 test (Gambar 8 naskah)",
     "annotators": "anotator",
     "jpeg_badge": "JPEG: dekoder bisa berbeda",
     "jpeg_note": "JPEG didekode OpenCV di browser (build Pyodide); OpenCV native bisa memakai pustaka JPEG lain, sehingga piksel dan angkanya bisa sedikit berbeda. Untuk angka yang identik, unggah PNG.",
@@ -243,7 +244,7 @@
     "group_ablation": "Ablasi (Tabel 8)",
     "group_grid": "Grid parameter (Tabel 4)",
     "group_note_method": "Enam metode Tabel 3 dengan preprocessing, border, thinning, dan sapuan threshold yang sama. Canny = run_canny_gm dan PC λ_min = 3 seperti Tabel 3. Baris bertanda * adalah varian yang dipanggil kode publik (run_canny_soft; run_pc default λ_min 6). Reproduksi 200 citra test BSDS500: Canny GM, Sobel, GWC, GWi, dan A-GWi sama dengan Tabel 5 sampai 3 desimal; angka PC di Tabel 5 (0.524/0.542/0.417) berasal dari λ_min 6 (0.524/0.542/0.417), sedangkan λ_min 3 memberi 0.509/0.523/0.450.",
-    "group_note_ablation": "Varian Tabel 8 (temuan utama §5.3: dengan Tabel 2, 92.8 % piksel mendapat f₀ dalam 1 % dari f_min, sehingga A-GWi hampir sama dengan kernel statis di f_min). Baris bertanda * adalah varian lain dari run_ablation.py, tidak ada di Tabel 8.",
+    "group_note_ablation": "Varian Tabel 8. Temuan §5.3: dengan Tabel 2, 92.8 % piksel mendapat f₀ dalam 1 % dari batas bawah, dan kernel statis di f_min mencapai ODS 0.535 vs 0.534 untuk A-GWi penuh (tidak signifikan). Baris bertanda * adalah varian lain dari run_ablation.py, tidak ada di Tabel 8.",
     "group_note_grid": "Grid verifikasi parameter Tabel 4 (f_min × k_s). Naskah menghitungnya pada split validasi BSDS500 (100 citra); di sini pada citra terpilih.",
     "scope": "Cakupan",
     "scope_image": "Citra ini",
@@ -285,7 +286,7 @@
     "effect_large": "besar",
     "effect_medium": "sedang",
     "effect_small": "kecil",
-    "effect_negligible": "sangat kecil",
+    "effect_negligible": "dapat diabaikan",
     "effect_ns": "tidak signifikan",
     "paper_notes_method": "CI 95 % dari 2.000 resampling bootstrap atas citra. Tabel 7: median selisih F per citra (A-GWi − metode) pada threshold ODS, uji Wilcoxon, δ = Cliff delta. Tebal: terbaik per kolom.",
     "paper_source8": "Tabel 8 naskah: BSDS500 test, 200 citra. Angka disalin, tidak dihitung aplikasi.",
@@ -293,6 +294,14 @@
     "paper_source4": "Tabel 4 naskah: split validasi BSDS500, 100 citra. Angka disalin, tidak dihitung aplikasi.",
     "paper_notes_grid": "† setelan yang dipakai naskah (Tabel 2). Selisih f_min 0.05 vs 0.08 = 0.002, galat baku ≈ 0.012.",
     "per_image_note": "F terbaik tiap citra (OIS per citra). Tebal: terbaik per citra.",
-    "per_image_need_set": "Pilih cakupan gabungan BSDS500 untuk melihat nilai per citra."
+    "per_image_need_set": "Pilih cakupan gabungan untuk melihat nilai per citra.",
+    "table": "Tabel",
+    "sim_vs_paper": "simulasi / naskah",
+    "rank_head": "Peringkat ODS",
+    "rank_title": "Peringkat ODS di antara entri yang ada di tabel naskah (1 = tertinggi). Hijau: sama dengan naskah.",
+    "ratio_title": "ODS dibagi ODS acuan (A-GWi; untuk grid: setelan Tabel 2 bertanda †), dihitung sendiri-sendiri untuk simulasi dan naskah.",
+    "rank_summary": "Urutan ODS: {c} dari {n} pasangan entri searah dengan naskah ({src}).",
+    "rank_note": "Angka mutlak tidak sama dengan naskah karena citranya berbeda (beberapa citra contoh vs seluruh dataset). Yang dibandingkan adalah urutan dan rasionya. Dengan hanya beberapa citra, entri yang ODS-nya berdekatan bisa bertukar tempat. Pada 200 citra test BSDS500, urutan enam metode Tabel 5 sama dengan naskah (docs/00_RENCANA_KERJA.md §5f).",
+    "rank_note_grid": "Angka mutlak tidak sama dengan naskah karena citranya berbeda; Tabel 4 dihitung pada split validasi BSDS500 (100 citra). Yang dibandingkan adalah urutan dan rasionya."
   }
 }

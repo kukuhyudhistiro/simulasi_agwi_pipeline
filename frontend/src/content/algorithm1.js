@@ -1,7 +1,7 @@
 // Algorithm 1 of the A-GWi paper (JESA 59(9), p. 2498), line by line, as printed.
-// The equation references in the printed algorithm are shifted by one against the
-// text (e.g. line 5 cites Eq. (7) for sigma_x, which is Eq. (8) in the text); the app
-// uses the numbering of the text everywhere else. The Code panel highlights the lines
+// The equation labels in the printed algorithm sit one line below the line they belong
+// to (e.g. "Eq. (7)" is printed on line 5, while Eq. (7) is the f0 formula of line 4);
+// the app uses the numbering of the text everywhere else (code.algo_eq_note). The Code panel highlights the lines
 // of the active stage (STAGES[].algo).
 export const ALGORITHM1 = {
   header: [

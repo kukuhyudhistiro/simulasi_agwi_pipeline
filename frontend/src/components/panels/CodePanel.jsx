@@ -69,6 +69,7 @@ export default function CodePanel({ stage, refs }) {
           <button className={tab === 'algo' ? 'active' : ''} onClick={() => setTab('algo')}>{t('panel.algorithm')}</button>
       </div>
       {tab === 'algo' ? (
+        <>
         <pre className="algo">
           {ALGORITHM1.header.map((h) => <div key={h} className="muted">{h}</div>)}
           {ALGORITHM1.lines.map((l, i) => (
@@ -78,6 +79,8 @@ export default function CodePanel({ stage, refs }) {
           ))}
           {stage.protocol && <div className="muted">{t('code.protocol_note')}</div>}
         </pre>
+        <p className="muted small">{t('code.algo_eq_note')}</p>
+        </>
       ) : refs?.length ? <PySource refs={refs} /> : <p className="pending">{t('visual.computing')}</p>}
     </div>
   )

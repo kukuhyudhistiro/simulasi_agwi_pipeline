@@ -46,12 +46,14 @@ def build(src: pathlib.Path):
                 source=f"corn_dataset/{d}/{n}.png (author's data), decoded with cv2.imread",
                 sha256_source=hashlib.sha256(p.read_bytes()).hexdigest(),
                 note={
-                    "id": f"Jagung pipil {'di bawah sinar UV' if uv else 'cahaya biasa (non-UV)'}: aplikasi hilir "
-                          "naskah (§6, penghitungan butir dan skrining aflatoksin). Tanpa GT, jadi Stage 7 dan kurva PR "
+                    "id": f"Jagung pipil {'di bawah sinar UV' if uv else 'cahaya biasa (non-UV)'}, data penulis: "
+                          "aplikasi hilir yang disebut naskah (§6: penghitungan butir dan skrining aflatoksin pada "
+                          "jagung pipil), belum dievaluasi di naskah (§5.8). Tanpa GT, jadi Stage 7 dan kurva PR "
                           "tidak tersedia.",
-                    "en": f"Shelled maize {'under UV light' if uv else 'under normal (non-UV) light'}: the "
-                          "manuscript's downstream application (Section 6, kernel counting and aflatoxin "
-                          "screening). No GT, so Stage 7 and PR curves are not available.",
+                    "en": f"Shelled maize {'under UV light' if uv else 'under normal (non-UV) light'}, the author's "
+                          "data: the downstream application named in the manuscript (Section 6: kernel counting and "
+                          "aflatoxin screening in shelled corn), not evaluated there (Section 5.8). No GT, so Stage 7 "
+                          "and PR curves are not available.",
                 },
             )
     return files, entries
