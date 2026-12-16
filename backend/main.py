@@ -15,7 +15,7 @@ from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 
 from agwi import __version__
-from agwi.api import STAGE_OF, ApiError, dispatch
+from agwi.api import COMPARE_OPS, STAGE_OF, ApiError, dispatch
 from agwi.webworker import plain
 
 app = FastAPI(title="A-GWi pipeline API", version=__version__)
@@ -56,5 +56,5 @@ def _stage_route(op: str):
     app.post(f"/api/agwi/{op}")(handler)
 
 
-for _op in STAGE_OF:   # stages 1-7
+for _op in (*STAGE_OF, "kernel_at", *COMPARE_OPS):   # stages 1-7, kernel inspector, comparison page
     _stage_route(_op)

@@ -5,10 +5,11 @@ JESA 59(9) 2495-2508; D2.x = definitions in the text and Algorithm 1; P2.x = pro
 steps of Section 4.2 without an equation number. KaTeX macros: \\vin{} input, \\vpar{}
 parameter, \\vmid{} intermediate, \\vout{} output (FormulaPanel.jsx).
 
-Usage (from python/):  python tools/make_formulas.py
+Usage (from python/):  python tools/make_formulas.py [--check]
 """
 import json
 import pathlib
+import sys
 
 OUT = pathlib.Path(__file__).resolve().parents[2] / "frontend" / "src" / "content" / "formulas.json"
 
@@ -151,5 +152,11 @@ doc = {
               "mid": {"id": "hasil antara", "en": "intermediate"}, "out": {"id": "output", "en": "output"}},
     "formulas": FORMULAS,
 }
-OUT.write_text(json.dumps(doc, indent=1, ensure_ascii=False) + "\n")
-print(f"wrote {len(FORMULAS)} formulas to {OUT}")
+text = json.dumps(doc, indent=1, ensure_ascii=False) + "\n"
+if "--check" in sys.argv:
+    if OUT.read_text() != text:
+        sys.exit(f"{OUT} is out of date: run python tools/make_formulas.py")
+    print("check: OK")
+else:
+    OUT.write_text(text)
+    print(f"wrote {len(FORMULAS)} formulas to {OUT}")

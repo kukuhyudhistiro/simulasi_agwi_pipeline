@@ -1,6 +1,7 @@
 # Rencana Kerja: Simulasi Pipeline A-GWi (Paper 2)
 
-Status: **draf untuk diskusi** (16 Des 2026). Belum ada kode yang ditulis.
+Status: **Langkah 0–7 selesai** (17 Des 2026). Dokumen ini mencatat rencana, keputusan, dan hasil tiap langkah;
+dokumentasi pakai ada di `01_`–`05_` dan README.
 
 Tujuan: simulasi animatif setiap stage A-GWi, dengan pola dan kualitas yang sama seperti
 [simulasi_pipeline_gwiodps](../../simulasi_pipeline_gwiodps) (<https://pipelinegwiodps.vercel.app/>):
@@ -50,7 +51,7 @@ Dicek dengan `methods_v2.py` di Python native:
 | # | Temuan | Status | Dampak |
 |---|---|---|---|
 | T1 | Norma L2 kernel 3.010 di f_min dan 0.030 di f_max (§3.5) | ✓ cocok | jadi tes nilai naskah |
-| T2 | σ ∈ [0.416, 3.748] (Gbr. 10: [0.42, 3.75]); c = 0.187391; argumen sigmoid di median 0.091 = −10.225 | ✓ cocok | tes nilai naskah |
+| T2 | σ ∈ [0.416, 3.748] (turunan Pers. 8; teks naskah tidak menyebut rentangnya); c = 0.187391; argumen sigmoid di median 0.091 = −10.225 | ✓ cocok | tes nilai naskah |
 | T3 | **Numba tidak ada di Pyodide.** `methods_v2` tetap bisa di-import (ada fallback), tetapi loop per piksel murni Python: 40×40 piksel = 1.9 dtk native, jadi 481×321 ≈ 3 menit native, lebih lama di WebAssembly | masalah kinerja | perlu port numpy tervektor (lihat §3) |
 | T4 | Konvensi sumbu: di `_agwi_svc`, `x` = offset **baris** (θ = 0 → carrier vertikal), di GWi statis `x` = offset kolom. Maksimum 8 orientasi tetap sama (A-GWi tanpa adaptasi f = 0.25, σ = 2.24 vs GWi λ = 4: max\|Δ\| = 1.3e-15), tetapi peta per-θ dan label θ* berbeda θ → 90° − θ | catatan | label θ di UI mengikuti kode, ada catatan "naskah vs kode" |
 | T5 | Massa envelope "88 % di f_max, 11 % di f_min" (§3.3.2) **belum bisa saya reproduksi**: jumlah envelope dalam jendela 7×7 dibanding integral penuh memberi ≈ 23 % di f_min dan ≈ 100 % di f_max. Tidak ada skrip di repo yang menghitungnya | perlu konfirmasi | UI menampilkan nilai hitungan + catatan; perlu definisi yang dipakai penulis |
@@ -244,7 +245,7 @@ Catatan teknis: di Pyodide (wasm32) `np.repeat` menolak jumlah ulangan int64; `e
 |---|---|---|---|
 | Canny `run_canny_gm` | 0.5330 / 0.5619 / 0.4925 | 0.533 / 0.562 / 0.493 | ✓ |
 | Canny `run_canny_soft` | 0.4298 / 0.4302 / 0.2793 | – | (bukan Tabel 5) |
-| Sobel | 0.4636 / 0.5036 / 0.4056 | 0.464 / 0.503 / 0.406 | ✓ |
+| Sobel | 0.4636 / 0.5036 / 0.4056 | 0.464 / 0.503 / 0.406 | ✓ (OIS selisih 0.0006) |
 | PC λ_min 3 (Tabel 3) | 0.5087 / 0.5227 / 0.4503 | 0.524 / 0.542 / 0.417 | ✗ |
 | PC λ_min 6 (default `run_pc`) | 0.5242 / 0.5422 / 0.4169 | 0.524 / 0.542 / 0.417 | ✓ |
 | GWC | 0.3966 / 0.4650 / 0.2768 | 0.397 / 0.465 / 0.277 | ✓ |

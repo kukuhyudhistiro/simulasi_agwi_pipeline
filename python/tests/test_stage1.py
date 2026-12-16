@@ -67,3 +67,16 @@ def test_presets_resolve():
     assert presets.resolve(None)["changed"] == []
     with pytest.raises(api.ApiError):
         presets.resolve({"kernel_size": 6})
+
+
+def test_upload_is_downscaled_and_jpeg_flagged():
+    """Uploads (file_b64): long side > images.MAX_SIDE is reduced and flagged; JPEG is flagged."""
+    import base64
+    import cv2
+    from agwi import api, images
+    img = (np.random.default_rng(0).random((700, 900, 3)) * 255).astype(np.uint8)
+    for ext, jpeg in ((".png", False), (".jpg", True)):
+        b64 = base64.b64encode(cv2.imencode(ext, img)[1].tobytes()).decode()
+        r = api.dispatch("load_image", {"image": {"file_b64": b64}}, transport="none")
+        assert max(r["arrays"]["rgb"].shape[:2]) == images.MAX_SIDE
+        assert r["image"]["downscaled"] is True and r["image"]["jpeg"] is jpeg

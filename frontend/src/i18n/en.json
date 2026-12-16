@@ -243,7 +243,7 @@
     "group_method": "Methods (Tables 5–7)",
     "group_ablation": "Ablation (Table 8)",
     "group_grid": "Parameter grid (Table 4)",
-    "group_note_method": "The six methods of Table 3 with the same preprocessing, border, thinning and threshold sweep. Canny = run_canny_gm and PC λ_min = 3 as in Table 3. Rows marked * are the variants the public code calls (run_canny_soft; run_pc default λ_min 6). Reproduction on the 200 BSDS500 test images: Canny GM, Sobel, GWC, GWi and A-GWi equal Table 5 to 3 decimals; the PC numbers of Table 5 (0.524/0.542/0.417) come from λ_min 6 (0.524/0.542/0.417), while λ_min 3 gives 0.509/0.523/0.450.",
+    "group_note_method": "The six methods of Table 3 with the same preprocessing, border, thinning and threshold sweep. Canny = run_canny_gm and PC λ_min = 3 as in Table 3. Rows marked * are the variants the public code calls (run_canny_soft; run_pc default λ_min 6). Reproduction on the 200 BSDS500 test images: Canny GM, Sobel, GWC, GWi and A-GWi equal Table 5 to 3 decimals (except Sobel OIS 0.5036 vs 0.503); the PC numbers of Table 5 (0.524/0.542/0.417) come from λ_min 6 (0.524/0.542/0.417), while λ_min 3 gives 0.509/0.523/0.450.",
     "group_note_ablation": "Table 8 variants. Finding of Section 5.3: with Table 2, 92.8 % of pixels receive f₀ within 1 % of the lower bound, and a static kernel at f_min reaches ODS 0.535 against 0.534 for the full A-GWi (not significant). Rows marked * are other variants of run_ablation.py, not in Table 8.",
     "group_note_grid": "The parameter verification grid of Table 4 (f_min × k_s). The manuscript computed it on the BSDS500 validation split (100 images); here on the chosen image.",
     "scope": "Scope",

@@ -7,5 +7,5 @@
   "license": "MIT (notice in README and in each module header)",
   "authors": "Alistair Muldal (Python translation of Peter Kovesi's MATLAB phasecong3)",
   "modified": false,
-  "why": "Phase congruency baseline of Table 5 (rev.methods._pc imports phasepack). PyPI has only an sdist, which Pyodide's micropip cannot install; the pure-Python modules are copied unchanged so the browser runs the same code as the revision."
+  "why": "Phase congruency baseline of Tables 3 and 5 (lga.methods_v2.run_pc imports phasecong from phasepack). PyPI has only an sdist, which Pyodide's micropip cannot install; the pure-Python modules are copied unchanged so the browser runs the same code as the native reference."
 }

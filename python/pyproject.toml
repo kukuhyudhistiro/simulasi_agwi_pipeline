@@ -9,7 +9,8 @@ dependencies = ["numpy", "pillow", "opencv-python-headless", "scipy", "scikit-im
 
 [project.optional-dependencies]
 # numba: only to run the reference _agwi_svc at full speed in native tests.
-test = ["pytest", "numba"]
+# fastapi + httpx: tests/test_backend.py (skipped without them).
+test = ["pytest", "numba", "fastapi", "httpx"]
 
 [tool.setuptools]
 packages = ["agwi", "lga", "phasepack"]
