@@ -1,0 +1,194 @@
+# Rencana Kerja: Simulasi Pipeline A-GWi (Paper 2)
+
+Status: **draf untuk diskusi** (16 Des 2026). Belum ada kode yang ditulis.
+
+Tujuan: simulasi animatif setiap stage A-GWi, dengan pola dan kualitas yang sama seperti
+[simulasi_pipeline_gwiodps](../../simulasi_pipeline_gwiodps) (<https://pipelinegwiodps.vercel.app/>):
+4 panel per frame (Formula, Visualisasi, Trace numerik, Kode), kode rujukan dijalankan apa
+adanya di browser lewat Pyodide, badge fidelitas hasil cek runtime, UI ID/EN, tema terang/gelap.
+
+## 0. Sumber kebenaran
+
+| Sumber | Isi | Lokasi |
+|---|---|---|
+| Naskah terbit | Yudhistiro, Basuki, Rijati, *Adaptive Imaginary Gabor Wavelet: Per-Pixel Kernel Modulation via Local Gradient Activity for Edge-Based Boundary Detection*, JESA 59(9): 2495–2508, 2026, doi:10.18280/jesa.590906 | `paper AGWi/Tanda Bukti Accepted dan Korespondensi/jesa_59.09_06.pdf` |
+| Kode metode | `scripts/methods_v2.py` (preprocess, ρ_L, A-GWi, 5 baseline, sakelar ablasi) | `kukuhyudhistiro/localgradientactivity-` @ `ed5ce90` |
+| Kode protokol | `scripts/evaluate_v2.py` (99 ambang, thinning, matching per anotator, ODS/OIS/AP) | idem |
+| Angka acuan | `results/tables/*.csv`, `results/stats/*.csv` | idem |
+
+Kedua file kode disalin verbatim ke `python/lga/` dengan hash SHA-256 (`VENDOR.json`), seperti
+`rev/` di proyek pertama.
+
+## 1. Pipeline yang disimulasikan (Gambar 2 dan Algoritma 1 naskah)
+
+| Stage | Isi | Pers. | Kode rujukan | Visual utama |
+|---|---|---|---|---|
+| 1 Preprocessing | RGB → gray BT.601 → uint8 → `cv2.equalizeHist` → /255 | 1–2 | `preprocess` | citra per langkah, histogram + CDF |
+| 2 Aktivitas gradien lokal | Sobel 5×5 → G_x, G_y → E_grad → min-max → Gaussian 5×5 → ρ_L | 3–6 | `estimate_density_sobel` | koefisien Sobel 5×5, peta G_x/G_y (diverging), E_grad, ρ_L; histogram ρ_L dengan median dan ρ_c = 0.5 (Gbr. 5, 7a) |
+| 3 Parameter adaptif | f₀ = f_min + (f_max − f_min)·S(k_s(ρ_L − ρ_c)); σ = c/f₀; σ_y = σ/γ | 7–9 | `compute_f0_sigma_maps` | kurva sigmoid dengan histogram ρ_L citra ini di bawahnya, peta f₀ dan σ (Gbr. 10), **% piksel dalam 1 % dari f_min** untuk citra ini (naskah: 92.8 % dataset) |
+| 4 Kernel per piksel | ψ_imag(m, n) 7×7 dari (f₀, σ_x, σ_y) piksel itu, 8 orientasi | 10 | `_agwi_svc` (loop dalam) | grid m′/n′, envelope × carrier, bank 8 kernel piksel terpilih, kernel piksel aktivitas rendah vs tinggi berdampingan, **medan kernel** (glyph kernel di atas citra), norma L2 vs f₀ (Gbr. 7c) |
+| 5 Konvolusi bervariasi spasial | R_o(u, v) = Σ I_norm(u+m, v+n) ψ(m, n), reflection padding | 11 | `_agwi_svc` | tracer jendela 7×7 × kernel *yang berubah saat tracer bergeser* → jumlah; pembanding: jendela yang sama × kernel GWi statis λ = 4; peta R_o bertanda per θ |
+| 6 Magnitudo + max-pooling + normalisasi | M_o = \|R_o\|, E = max_o M_o, E_norm min-max | 12–14 | `_agwi_svc`, `run_agwi` | tumpukan M_o, θ* per piksel, E_AGWi vs GWi statis vs statis-f_min (ablasi A12, korelasi; naskah 0.857) |
+| 7 Protokol evaluasi §4.2 | PNG 8-bit, 99 ambang ≥ t, `skimage.thin`, matching KDTree per anotator, P/R/F, kurva PR | 15–19 | `evaluate_v2.py` | seperti Stage 7 proyek pertama, memakai protokol Paper 2 |
+
+Stage 7 adalah protokol evaluasi (bukan bagian metode), sama seperti di proyek pertama.
+
+### Halaman kedua: Perbandingan dan Ablasi
+
+- **6 metode Tabel 3** (Canny, Sobel, PC, GWC, GWi, A-GWi) pada citra terpilih: peta tepi,
+  kurva PR, ODS/OIS/AP citra ini. Tab **Naskah** menyalin Tabel 5, 6, 7 (tidak dihitung).
+- **Ablasi Tabel 8** dihitung live: GWi statis λ = 4, A-GWi penuh, statis f_min (A12), ρ_L
+  dipermutasi (A7), ρ_L sebagai peta tepi (A9), CDF (A13), ρ_L dari varians (A8), plus nilai naskah.
+  Ini temuan utama naskah (mekanisme jenuh di f_min), jadi ditampilkan terang, tidak disembunyikan.
+- **Grid Tabel 4** (f_min × k_s) sebagai preset; nilai naskah disalin karena dihitung pada split validasi.
+- **Reproduksi Gambar 10**: ρ_L, f₀, σ, GWi, A-GWi untuk citra terpilih.
+
+## 2. Temuan dari membaca kode vs naskah (mempengaruhi desain)
+
+Dicek dengan `methods_v2.py` di Python native:
+
+| # | Temuan | Status | Dampak |
+|---|---|---|---|
+| T1 | Norma L2 kernel 3.010 di f_min dan 0.030 di f_max (§3.5) | ✓ cocok | jadi tes nilai naskah |
+| T2 | σ ∈ [0.416, 3.748] (Gbr. 10: [0.42, 3.75]); c = 0.187391; argumen sigmoid di median 0.091 = −10.225 | ✓ cocok | tes nilai naskah |
+| T3 | **Numba tidak ada di Pyodide.** `methods_v2` tetap bisa di-import (ada fallback), tetapi loop per piksel murni Python: 40×40 piksel = 1.9 dtk native, jadi 481×321 ≈ 3 menit native, lebih lama di WebAssembly | masalah kinerja | perlu port numpy tervektor (lihat §3) |
+| T4 | Konvensi sumbu: di `_agwi_svc`, `x` = offset **baris** (θ = 0 → carrier vertikal), di GWi statis `x` = offset kolom. Maksimum 8 orientasi tetap sama (A-GWi tanpa adaptasi f = 0.25, σ = 2.24 vs GWi λ = 4: max\|Δ\| = 1.3e-15), tetapi peta per-θ dan label θ* berbeda θ → 90° − θ | catatan | label θ di UI mengikuti kode, ada catatan "naskah vs kode" |
+| T5 | Massa envelope "88 % di f_max, 11 % di f_min" (§3.3.2) **belum bisa saya reproduksi**: jumlah envelope dalam jendela 7×7 dibanding integral penuh memberi ≈ 23 % di f_min dan ≈ 100 % di f_max. Tidak ada skrip di repo yang menghitungnya | perlu konfirmasi | UI menampilkan nilai hitungan + catatan; perlu definisi yang dipakai penulis |
+| T6 | **Canny**: Tabel 3 dan README menyebut gradient magnitude Gaussian σ = 1.4 (`run_canny_gm`), tetapi `run_experiment.py` memanggil `run_method("Canny")` → `run_canny_soft` (sapuan histeresis 25 level) | perlu konfirmasi | menentukan baseline Canny di halaman Perbandingan |
+| T7 | **Phase Congruency**: Tabel 3 min wavelength 3, kode `run_pc` default 6 | perlu konfirmasi | idem |
+| T8 | Median ρ_L: teks 0.091, Gbr. 5 0.087, Gbr. 7 0.096 (kemungkinan subset berbeda) | catatan | UI hanya menampilkan median citra ini |
+| T9 | Nomor persamaan di Algoritma 1 bergeser satu dari teks (mis. baris 5 σ_x merujuk Pers. 7, di teks Pers. 8) | catatan | UI memakai nomor di teks |
+| T10 | Protokol Paper 2 berbeda dari Paper 1: KDTree + greedy per anotator, peta disimpan `(norm*255).astype(uint8)` (dipotong, bukan dibulatkan), praproses `cv2.equalizeHist` (Paper 1: PIL), GWi/GWC k = 7, λ = 4, BORDER_REFLECT, tanpa ODPS | catatan | `lga/evaluate_v2.py` dipakai untuk Stage 7, bukan `rev/evaluate.py` |
+
+## 3. Arsitektur
+
+Sama dengan proyek pertama, dipakai ulang sebagai kerangka:
+
+```
+Browser (Vercel, statis)
+  React 19 + Vite ── Web Worker ── Pyodide 314.0.8 (numpy, OpenCV, Pillow; SciPy + skimage untuk Stage 7)
+                                     └─ agwi.api.dispatch(op, payload)
+                                           ├─ lga/methods_v2.py, lga/evaluate_v2.py   (verbatim, SHA-256)
+                                           └─ agwi/vec.py   port tervektor _agwi_svc
+Opsional: FastAPI (backend/) dengan numba native, dispatch yang sama
+```
+
+**Port tervektor `agwi/vec.py`.** Loop per piksel diganti 8 orientasi × 49 offset operasi array
+H×W. Urutan operasi floating-point disamakan dengan `_agwi_svc` (penjumlahan per baris lalu
+kolom, `xp**2/sigma_x**2` bukan perkalian kebalikan, `(2π·f₀)·x′`), sehingga selisih hanya dari
+implementasi `exp`/`sin` (orde 1e-16). Fidelitas dibuktikan tiga lapis:
+
+1. Tes native: `vec` vs `_agwi_svc` dengan numba pada citra penuh, target max|Δ| ≤ 1e-12 dan
+   jumlah piksel 8-bit yang berubah dilaporkan.
+2. Runtime di browser: `_agwi_svc` **verbatim** (fallback Python murni) dijalankan pada potongan
+   di sekitar piksel yang diklik (mis. 32×32), dibandingkan dengan `vec` → badge di UI.
+3. Lintas runtime: angka native = angka Pyodide.
+
+Stage 1–3 memanggil fungsi `methods_v2` langsung, jadi selisihnya 0.
+
+**Anggaran kinerja.** Perkiraan `vec` di Pyodide untuk 481×321: beberapa detik. Dihitung per
+orientasi agar ada progres dan animasi sapuan θ; ρ_L, f₀, σ di-cache per citra. Jika terlalu
+lambat: slider parameter memakai citra kecil dulu, resolusi penuh saat slider dilepas.
+Diukur di Langkah 1 sebelum yang lain dibangun.
+
+## 4. Sampel citra
+
+| Citra | Dipakai naskah | Sumber | Status |
+|---|---|---|---|
+| BSDS500 3063, 29030 + GT semua anotator | Gbr. 8, 10 | bundle proyek pertama (PNG hasil decode libjpeg-turbo) | siap dipakai ulang |
+| BSDS500 128035, 35049 + GT | Gbr. 8 | arsip resmi `BSR_bsds500.tgz`, lewat `import_bsds.py` | perlu unduh |
+| UDED 04-0896x4, 05-WIREFRAME-2, 28-img_043_SRF_2_HR + GT | Gbr. 9, 10 | dataset UDED (repo GitHub publik) | perlu unduh, cek lisensi tiap citra |
+| jagung3 + GT | aplikasi hilir (§6) | bundle proyek pertama | siap |
+| beberapa citra `corn_dataset/UV` dan `NONUV` | aplikasi hilir (§5.8, §6) | data penulis | tanpa GT; perlu izin |
+| sintetis (tepi tangga, tekstur padat vs homogen) | – | `synthetic.py` proyek pertama + pola baru yang memancing ρ_L tinggi | dibuat |
+
+Semua JPEG disimpan sebagai PNG hasil decode native (lihat catatan Pyodide/libjpeg di proyek pertama).
+
+## 5. Langkah kerja
+
+| Langkah | Isi | Hasil |
+|---|---|---|
+| 0 | Diskusi dan keputusan D1–D5 di bawah | rencana final |
+| 1 | **Spike**: `vec.py` + tes fidelitas native (numba) + ukur waktu di Pyodide | go/no-go arsitektur |
+| 2 | Kerangka repo dari proyek pertama (Stage ODPS dibuang, `rev/` → `lga/`), vendor + `VENDOR.json`, tes vendor | repo jalan, Stage 1 tampil |
+| 3 | Stage 1–3: Python (`stages.py`, `trace.py`) + tampilan | ρ_L, sigmoid, peta f₀/σ |
+| 4 | Stage 4–6: medan kernel, tracer bervariasi spasial, max-pooling | pipeline metode lengkap |
+| 5 | Stage 7 protokol `evaluate_v2` + trace per piksel + peta formula otomatis | pipeline lengkap |
+| 6 | Halaman Perbandingan dan Ablasi + pra-komputasi native (hitungan 99 ambang, PC) | halaman kedua |
+| 7 | Dokumen 01–05, README, checklist verifikasi, `npm run build`, GitHub, Vercel | situs live |
+
+Tes yang dibuat: fidelitas per stage, nilai naskah (T1, T2, Tabel 2), `vec` vs numba, lintas
+runtime, trace golden, kontrak API, peta formula.
+
+## 5a. Hasil Langkah 1 (spike, 16 Des 2026): GO
+
+Kode: `python/lga/` (vendor verbatim `ed5ce90`, `tools/vendor_lga.py`), `python/agwi/vec.py`,
+`python/tests/test_vec.py`, `frontend/scripts/pyodide-bench.mjs`.
+
+| Uji | Hasil |
+|---|---|
+| `vec` vs `_agwi_svc` Numba, native (macOS arm64, Python 3.13, OpenCV 4.13, Numba 0.68), 3 citra × 8 varian (Tabel 2, A2, A3, A10, A11, A12, A13, k_s 5/f_min 0.08) | **max\|Δ\| = 0** (identik bit), 0 piksel PNG 8-bit berubah — 27 tes lulus |
+| `vec` vs `_agwi_svc` verbatim (Python murni) di Pyodide, potongan 16×16 dan 32×32 | **max\|Δ\| = 0** |
+| `vec` di Pyodide vs native, citra penuh | max\|Δ\| 8.9e-15 (3063), 7.6e-15 (jagung3); **0 piksel PNG 8-bit berubah**. Sumber selisih (libm WebAssembly vs OpenCV 4.11/4.13) dipilah di tes lintas runtime Langkah 2 |
+| Waktu `vec`, Pyodide 314.0.8 di Node (V8) | 3063 (481×321): **1.42 dtk**, ±0.18 dtk per orientasi; jagung3 (514×368): **1.70 dtk** |
+| Waktu `vec` native | 0.74 dtk (3063), 0.90 dtk (jagung3); Numba paralel 0.26 dtk |
+| Waktu `_agwi_svc` verbatim (Python murni) di Pyodide | 16×16: 0.47 dtk, 32×32: 1.89 dtk → cek runtime di browser memakai **16×16** di sekitar piksel yang diklik |
+| Muat Pyodide + numpy/OpenCV/Pillow | 11.6 dtk pertama kali (lalu di-cache browser) |
+
+Kesimpulan: arsitektur D3 layak. Satu perubahan parameter ≈ 1.5 dtk untuk citra BSDS, cukup
+untuk interaktif bila dihitung per orientasi dengan progres; peta ρ_L, f₀, σ dihitung sekali per citra.
+
+## 5b. Hasil Langkah 2 (kerangka + Stage 1, 16 Des 2026)
+
+Disalin dari `simulasi_pipeline_gwiodps` lalu disesuaikan: ODPS, halaman Perbandingan,
+`paperTables` dan `compare.py`/`kernel_analysis.py` dibuang (Perbandingan & Ablasi dibuat ulang di Langkah 6).
+
+| Bagian | Isi |
+|---|---|
+| `python/agwi/presets.py` | Tabel 2 = default `AGWiParams`; varian ablasi A2–A14 (persis `run_ablation.py`); grid Tabel 4 (f_min × k_s); validasi; `changed` = field yang beda dari Tabel 2 |
+| `python/agwi/stages.py` | Stage 1 langkah demi langkah (marker `[F2.1]`, `[F2.2]`); cek: sama dengan `methods_v2.preprocess` (lewat PNG sementara karena fungsi itu membaca path) |
+| `python/agwi/images.py` | Dekode citra dengan OpenCV (`cv2.imdecode`), sama dengan `cv2.imread` di `preprocess`; env `AGWI_SAMPLES` |
+| `python/agwi/api.py`, `trace.py`, `codemap.py` | 7 op stage (hanya `preprocess` aktif; lainnya galat `not_implemented`), trace F2.1–F2.2, peta formula → `lga/methods_v2.py` |
+| `python/tools/make_formulas.py` → `formulas.json` | 25 entri: F2.1–F2.19, D2.1–D2.3, P2.1–P2.3, dengan catatan naskah vs kode (T1, T2, T5, sumbu θ, BORDER_REFLECT, norma kernel) |
+| `python/tools/make_native_fixture.py` | Fixture native (Numba) untuk tes lintas runtime |
+| Frontend | Merek A-GWi, 7 stage (2–7 bertanda "belum" dengan formula sudah tampil), Algoritma 1 Paper 2, ParamBar A-GWi (setelan Tabel 2/ablasi/grid, HE, f_min, f_max, k_s, ρ_c, γ, N, k), worker memuat `agwi.webworker` + pandas untuk evaluasi |
+
+| Uji | Hasil |
+|---|---|
+| `pytest python/tests` native | 42 lulus, 1 dilewati |
+| `npm run check:pyodide` (tes yang sama di Pyodide 314.0.8) | 18 lulus, 25 dilewati (butuh Numba); lintas runtime lulus: Stage 1 identik bit, ρ_L/f₀/E_AGWi dalam rel 1e-12, **hash peta 8-bit identik** dengan native |
+| Stage 1 vs `preprocess` pada file aslinya, 3 sampel × HE on/off | identik bit |
+| `npm run build` | sukses |
+| Browser (dev server, port 5174) | Stage 1 tampil 5 frame; badge "✓ 3 identik dengan methods_v2" (HE) / "✓ 2" (tanpa HE); trace F2.1–F2.2; panel Kode menyorot `preprocess`; konsol bersih |
+
+Catatan: sumber selisih ~1e-15 Pyodide vs native (OpenCV 4.11 vs 4.13 atau libm) belum dipilah;
+tes lintas runtime memakai toleransi rel 1e-12 dan hash PNG 8-bit, yang lulus.
+
+## 6. Keputusan
+
+Diputuskan 16 Des 2026:
+
+| # | Keputusan |
+|---|---|
+| D1 | Aplikasi terpisah khusus Paper 2. Repo GitHub: `kukuhyudhistiro/simulasi_agwi_pipeline` (sudah dibuat, kosong); folder lokal tetap `simulasi_pipeline_agwi`. |
+| D2 (T6) | Canny = **`run_canny_gm`** (Gaussian σ = 1.4, Sobel 3), sesuai Tabel 3. Catatan di UI: runner publik `run_experiment.py` memanggil `run_canny_soft`. |
+| D2 (T7) | Phase Congruency **min wavelength = 3**, sesuai Tabel 3; `run_pc(..., min_wavelength=3)` dipanggil eksplisit. Catatan di UI: default `run_pc` = 6. |
+| D4 | Semua sampel disetujui: BSDS 128035 dan 35049 (unduh `BSR_bsds500.tgz`), 3 citra UDED (unduh, cek lisensi), jagung UV/NONUV, citra sintetis. |
+
+| D3 | Sama dengan proyek GWi-ODPS: **Pyodide + port numpy** di browser (default, statis di Vercel), FastAPI opsional (boleh memakai numba). Ukuran awal native (16 Des): numpy tervektor 0.74 dtk untuk 481×321, vs numba 604 ms di Tabel 12; selisih terhadap `_agwi_svc` verbatim pada potongan 30×30 = 6.7e-16. |
+
+Masih terbuka: T5 (definisi massa envelope 88 %/11 %), login GitHub untuk push.
+
+### Pertanyaan awal
+
+- **D1 Ruang lingkup.** Rekomendasi: aplikasi terpisah untuk Paper 2 saja (repo
+  `simulasi_pipeline_agwi`), dengan tautan silang ke situs GWi-ODPS. Alternatif satu aplikasi dua
+  paper menggandeng dua basis kode dan dua versi protokol yang berbeda (T10).
+- **D2 Bila naskah ≠ kode** (T5, T6, T7). Rekomendasi seperti proyek pertama: angka mengikuti kode
+  yang menghasilkan hasil naskah, beda ditampilkan di panel Formula. Untuk T6 dan T7 perlu
+  dipastikan varian mana yang menghasilkan Tabel 5/6 (Canny 0.533; PC 0.524).
+- **D3 Port tervektor + verbatim pada potongan** (§3). Rekomendasi: ya. Alternatif: backend
+  FastAPI + numba sebagai mesin utama (butuh server, tidak statis lagi).
+- **D4 Sampel** (§4): izin mengunduh BSR (±70 MB) dan UDED, serta memakai citra jagung UV/NONUV.
+- **D5 Repo GitHub.** `kukuhyudhistiro/simulasi_pipeline_agwi` belum ada (atau privat) dan
+  `gh` di mesin ini belum login. Perlu dibuat oleh penulis atau `gh auth login` dulu.

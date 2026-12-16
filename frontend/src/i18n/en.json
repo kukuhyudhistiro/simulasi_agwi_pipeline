@@ -1,0 +1,179 @@
+{
+  "app": {
+    "subtitle": "Animated simulation of the Adaptive Imaginary Gabor Wavelet pipeline (JESA 59(9), 2026)",
+    "language": "Language",
+    "theme": "Theme",
+    "theme_light": "Light",
+    "theme_dark": "Dark"
+  },
+  "nav": {
+    "pipeline": "Pipeline",
+    "about": "About"
+  },
+  "stage": {
+    "s1": "Preprocessing",
+    "s2": "Local gradient activity ρ_L",
+    "s3": "Adaptive parameters f₀, σ",
+    "s4": "Per-pixel kernel field",
+    "s5": "Spatially varying convolution",
+    "s6": "Max pooling + normalization",
+    "s7": "Evaluation protocol (§4.2)",
+    "protocol_badge": "protocol, not the method",
+    "pending_badge": "not yet"
+  },
+  "panel": {
+    "formula": "Formula",
+    "visual": "Visualization",
+    "trace": "Numerical trace",
+    "code": "Executed code",
+    "paper_vs_code": "Manuscript vs code",
+    "algorithm": "Algorithm 1 (paper)",
+    "python": "Python",
+    "pending": "Not available yet.",
+    "info": "Info"
+  },
+  "role": {
+    "in": "input",
+    "par": "parameter",
+    "mid": "intermediate",
+    "out": "output"
+  },
+  "timeline": {
+    "play": "Play",
+    "pause": "Pause",
+    "back": "Back",
+    "forward": "Forward",
+    "reset": "Reset",
+    "speed": "Speed",
+    "explain": "Explain mode",
+    "fast": "Fast mode"
+  },
+  "about": {
+    "title": "About this simulation",
+    "body": "This app runs the A-GWi pipeline stage by stage. Each stage shows the formulas of the paper, the resulting maps, a numerical trace for one pixel, and the Python code that actually runs. The numbers come from the reference scripts methods_v2.py and evaluate_v2.py of the localgradientactivity- repository (commit ed5ce90), run in the browser with Pyodide. The per-pixel convolution uses a vectorized form of _agwi_svc (Numba is not available in Pyodide) that is bit-identical to the original.",
+    "sources": "Sources"
+  },
+  "frame": {
+    "rgb": "RGB image",
+    "gray": "Grayscale",
+    "histogram": "Histogram",
+    "he": "Histogram equalization",
+    "norm": "Normalization",
+    "pending": "Not built yet"
+  },
+  "visual": {
+    "computing": "Computing…",
+    "no_he": "No-HE mode (ablation A4): I_norm = I_gray/255, this step is skipped.",
+    "clipped": "colors clipped at the 99.5th percentile",
+    "threshold": "Threshold",
+    "no_gt": "This image has no GT, so matching and P/R/F are not computed.",
+    "best": "Best on this image",
+    "single_image": "Numbers of one image, not the dataset ODS/OIS/AP of the manuscript (aggregated over all test images of BSDS500, BIPED, UDED).",
+    "fidelity": "identical to methods_v2",
+    "multi_gt": "GT from {n} annotators, counted as in the manuscript protocol: R sums the matched GT pixels per annotator (sumR = GT pixels of all annotators); a prediction counts as correct if it matches at least one annotator. The map shows the union of the GTs.",
+    "pending": "This stage's visualization is built in Step {n} of the work plan. The formulas, paper-vs-code notes and Algorithm 1 can already be read in the right panel.",
+    "final_result": "Final result E_norm"
+  },
+  "trace": {
+    "pixel": "Pixel",
+    "hint": "Click any map to choose a pixel. Steps of the active stage are bold; steps of the active frame are highlighted.",
+    "expand": "Expand",
+    "shrink": "Shrink"
+  },
+  "code": {
+    "verbatim": "verbatim lga/ code (localgradientactivity- repository)",
+    "viz_layer": "visualization layer (agwi), checked against lga/",
+    "protocol_note": "Stage 7 is not part of Algorithm 1; it is the evaluation protocol of §4.2."
+  },
+  "param": {
+    "preset": "Setting",
+    "table2": "Paper Table 2",
+    "group_ablation": "Ablation (Table 8)",
+    "group_grid": "f_min × k_s grid (Table 4)",
+    "he_on": "HE",
+    "he_off": "No HE",
+    "advanced": "Parameters",
+    "reset": "Back to Table 2",
+    "manuscript": "paper",
+    "changed_badge": "Differs from Table 2",
+    "f_min": "f_min",
+    "f_max": "f_max",
+    "k_steepness": "k_s",
+    "rho_center": "ρ_c",
+    "aspect": "γ",
+    "n_orientations": "N orientations",
+    "kernel_size": "k (window)"
+  },
+  "img": {
+    "sample": "Sample",
+    "synthetic": "Synthetic",
+    "upload": "Upload",
+    "kind_step": "Step edge",
+    "kind_bar": "Bar",
+    "kind_ridge": "Ridge",
+    "kind_disc": "Disc",
+    "angle": "Angle",
+    "width": "Width",
+    "radius": "Radius",
+    "noise": "Noise σ",
+    "size": "Size",
+    "make": "Generate",
+    "file": "Image",
+    "gt_file": "GT (optional, choose first)",
+    "downscaled": "downscaled to a 640 px side",
+    "kind_grain": "Maize grains (grain tray)",
+    "grain_n": "Grain count",
+    "shadow": "Contact shadow",
+    "gt_all": "silhouette + contact",
+    "gt_contact": "contact only",
+    "grains": "grains",
+    "contact_px": "contact-line pixels",
+    "grain_note": "Port of synthetic_tray (ptbm_v2.py), 480×360; same seed → same image.",
+    "group_demo": "Demo",
+    "group_bsds500": "BSDS500 test (Figures 8 and 10 of the paper)",
+    "annotators": "annotators",
+    "jpeg_badge": "JPEG: decoder may differ",
+    "jpeg_note": "JPEG is decoded by OpenCV in the browser (Pyodide build); native OpenCV may use another JPEG library, so pixels and numbers can differ slightly. For identical numbers, upload a PNG."
+  },
+  "status": {
+    "runtime": "Loading Pyodide (Python in the browser)",
+    "packages": "Loading numpy, Pillow, OpenCV",
+    "code": "Loading the lga/ and agwi code",
+    "eval_packages": "Loading SciPy, scikit-image, pandas (evaluation)",
+    "error": "Error"
+  },
+  "side": {
+    "note": "Stages 1–6 = Algorithm 1 and Figure 2 of the paper. Stage 7 = evaluation protocol of §4.2."
+  },
+  "stage_short": {
+    "s1": "Preprocessing",
+    "s2": "Activity ρ_L",
+    "s3": "Adaptive f₀, σ",
+    "s4": "Kernel ψ_imag",
+    "s5": "Response R_o",
+    "s6": "Max + min-max",
+    "s7": "Evaluation §4.2"
+  },
+  "stage_eq": {
+    "s1": "Eq. 1–2",
+    "s2": "Eq. 3–6",
+    "s3": "Eq. 7–9",
+    "s4": "Eq. 10",
+    "s5": "Eq. 11",
+    "s6": "Eq. 12–14",
+    "s7": "Eq. 15–19"
+  },
+  "error": {
+    "title": "This part failed to render",
+    "hint": "The rest of the page keeps working. Change the frame or parameters, or try again.",
+    "retry": "Try again"
+  },
+  "info": {
+    "params": "Parameters used",
+    "fidelity": "Fidelity checks against lga/",
+    "no_checks": "This stage has no fidelity checks.",
+    "image": "Image",
+    "provenance": "Code source",
+    "compute": "compute time"
+  }
+}

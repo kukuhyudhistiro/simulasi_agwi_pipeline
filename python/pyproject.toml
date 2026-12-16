@@ -1,0 +1,22 @@
+[project]
+name = "agwi-viz"
+version = "0.1.0"
+description = "Visualization layer for the A-GWi pipeline (JESA 59(9), doi:10.18280/jesa.590906); numbers from the vendored lga/ scripts"
+requires-python = ">=3.11"
+# Same packages Pyodide provides (numpy, opencv-python, pillow; scipy, scikit-image and
+# pandas for the Section 4.2 protocol in evaluate_v2.py).
+dependencies = ["numpy", "pillow", "opencv-python-headless", "scipy", "scikit-image", "pandas"]
+
+[project.optional-dependencies]
+# numba: only to run the reference _agwi_svc at full speed in native tests.
+test = ["pytest", "numba"]
+
+[tool.setuptools]
+packages = ["agwi", "lga", "phasepack"]
+
+[tool.setuptools.package-data]
+lga = ["VENDOR.json"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"

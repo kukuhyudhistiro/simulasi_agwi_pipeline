@@ -1,0 +1,69 @@
+{
+  "comment": "Bundled samples. Read by python/agwi/images.py, the Pyodide worker and the UI. BSDS500 PNGs are the libjpeg-turbo decode of the official JPEGs (copied from simulasi_pipeline_gwiodps).",
+  "samples": {
+    "jagung3": {
+      "file": "jagung3.png",
+      "gt": [
+        "jagung3_final_gt_boundary.png"
+      ],
+      "group": "demo",
+      "label": "jagung3",
+      "default_pixel": [
+        120,
+        45
+      ],
+      "note": {
+        "id": "Foto butir jagung (sampel demo, bukan dataset naskah; aplikasi hilir §6). GT boundary hasil koreksi LabelMe.",
+        "en": "Photo of maize kernels (demo sample, not a manuscript dataset; downstream application of §6). Boundary GT corrected in LabelMe."
+      }
+    },
+    "bsds500_3063": {
+      "file": "bsds500/3063.png",
+      "gt": [
+        "bsds500/3063_gt1.png",
+        "bsds500/3063_gt2.png",
+        "bsds500/3063_gt3.png",
+        "bsds500/3063_gt4.png",
+        "bsds500/3063_gt5.png",
+        "bsds500/3063_gt6.png"
+      ],
+      "group": "bsds500",
+      "label": "BSDS500 #3063",
+      "default_pixel": [
+        201,
+        140
+      ],
+      "source": "BSDS500 test/3063.jpg (BSR_bsds500.tgz), decoded with libjpeg-turbo",
+      "sha256_jpeg": "b98bff045cc2fca3011e11d437b11e9ad564c305f5e75aeed8cf1e99b23d2076",
+      "sha256_rgb": "f50c3352d4d4789b2bb58edaebda1d20fc6f03e770a33e908b0880c64c31e701",
+      "note": {
+        "id": "BSDS500 test #3063, citra Gambar 8 dan 10 naskah A-GWi. Ukuran asli; GT dihitung per anotator seperti protokol §4.2.",
+        "en": "BSDS500 test #3063, an image of Figures 8 and 10 of the A-GWi paper. Original size; GT counted per annotator as in the Section 4.2 protocol."
+      }
+    },
+    "bsds500_29030": {
+      "file": "bsds500/29030.png",
+      "gt": [
+        "bsds500/29030_gt1.png",
+        "bsds500/29030_gt2.png",
+        "bsds500/29030_gt3.png",
+        "bsds500/29030_gt4.png",
+        "bsds500/29030_gt5.png",
+        "bsds500/29030_gt6.png"
+      ],
+      "group": "bsds500",
+      "label": "BSDS500 #29030",
+      "default_pixel": [
+        433,
+        171
+      ],
+      "source": "BSDS500 test/29030.jpg (BSR_bsds500.tgz), decoded with libjpeg-turbo",
+      "sha256_jpeg": "586afdd37df42107807307b75ae03e42c68fe6c813792a85c8ec1daffb71c598",
+      "sha256_rgb": "7ef578845465d54262bbec73c7b775dbbdc6fbe1488294825346bfa5baccf3e2",
+      "note": {
+        "id": "BSDS500 test #29030, citra Gambar 8 dan 10 naskah A-GWi. Ukuran asli; GT dihitung per anotator seperti protokol §4.2.",
+        "en": "BSDS500 test #29030, an image of Figures 8 and 10 of the A-GWi paper. Original size; GT counted per annotator as in the Section 4.2 protocol."
+      }
+    }
+  }
+}

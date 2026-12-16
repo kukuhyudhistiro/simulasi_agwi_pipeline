@@ -1,0 +1,15 @@
+node_modules/
+frontend/dist/
+frontend/public/py/
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.env
+.env.*
+.DS_Store
+.vercel
+
+# Pyodide package cache written by older check:pyodide runs
+https:/
+.venv-tools/

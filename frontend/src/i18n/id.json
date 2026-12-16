@@ -1,0 +1,179 @@
+{
+  "app": {
+    "subtitle": "Simulasi animatif pipeline Adaptive Imaginary Gabor Wavelet (JESA 59(9), 2026)",
+    "language": "Bahasa",
+    "theme": "Tema",
+    "theme_light": "Terang",
+    "theme_dark": "Gelap"
+  },
+  "nav": {
+    "pipeline": "Pipeline",
+    "about": "Tentang"
+  },
+  "stage": {
+    "s1": "Preprocessing",
+    "s2": "Aktivitas gradien lokal ρ_L",
+    "s3": "Parameter adaptif f₀, σ",
+    "s4": "Medan kernel per piksel",
+    "s5": "Konvolusi bervariasi spasial",
+    "s6": "Max-pooling + normalisasi",
+    "s7": "Protokol evaluasi (§4.2)",
+    "protocol_badge": "protokol, bukan metode",
+    "pending_badge": "belum"
+  },
+  "panel": {
+    "formula": "Formula",
+    "visual": "Visualisasi",
+    "trace": "Trace numerik",
+    "code": "Kode yang dijalankan",
+    "paper_vs_code": "Naskah vs kode",
+    "algorithm": "Algoritma 1 (naskah)",
+    "python": "Python",
+    "pending": "Belum tersedia.",
+    "info": "Info"
+  },
+  "role": {
+    "in": "input",
+    "par": "parameter",
+    "mid": "hasil antara",
+    "out": "output"
+  },
+  "timeline": {
+    "play": "Putar",
+    "pause": "Jeda",
+    "back": "Mundur",
+    "forward": "Maju",
+    "reset": "Reset",
+    "speed": "Kecepatan",
+    "explain": "Explain mode",
+    "fast": "Fast mode"
+  },
+  "about": {
+    "title": "Tentang simulasi ini",
+    "body": "Aplikasi ini menjalankan pipeline A-GWi tahap demi tahap. Setiap stage menampilkan formula dari naskah, peta hasil, trace angka untuk satu piksel, dan kode Python yang benar-benar dijalankan. Angka dihitung oleh skrip rujukan methods_v2.py dan evaluate_v2.py dari repositori localgradientactivity- (commit ed5ce90), yang dijalankan di browser dengan Pyodide. Konvolusi per piksel memakai bentuk ter-vektorisasi dari _agwi_svc (Numba tidak tersedia di Pyodide) yang identik bit dengan fungsi aslinya.",
+    "sources": "Sumber"
+  },
+  "frame": {
+    "rgb": "Citra RGB",
+    "gray": "Grayscale",
+    "histogram": "Histogram",
+    "he": "Histogram equalization",
+    "norm": "Normalisasi",
+    "pending": "Belum dibuat"
+  },
+  "visual": {
+    "computing": "Menghitung…",
+    "no_he": "Mode Tanpa HE (ablasi A4): I_norm = I_gray/255, tahap ini dilewati.",
+    "clipped": "warna dipotong di persentil 99.5",
+    "threshold": "Threshold",
+    "no_gt": "Citra ini tidak punya GT, jadi matching dan P/R/F tidak dihitung.",
+    "best": "Terbaik di citra ini",
+    "single_image": "Angka satu citra, bukan ODS/OIS/AP dataset di naskah (agregat seluruh citra test BSDS500, BIPED, UDED).",
+    "fidelity": "identik dengan methods_v2",
+    "multi_gt": "GT {n} anotator, dihitung seperti protokol naskah: R menjumlahkan piksel GT yang cocok per anotator (sumR = total piksel GT semua anotator); prediksi dihitung benar bila cocok dengan minimal satu anotator. Peta menampilkan gabungan GT.",
+    "pending": "Visualisasi stage ini dibuat pada Langkah {n} rencana kerja. Formula, catatan naskah vs kode, dan Algoritma 1 sudah bisa dibaca di panel kanan.",
+    "final_result": "Hasil akhir E_norm"
+  },
+  "trace": {
+    "pixel": "Piksel",
+    "hint": "Klik peta mana pun untuk memilih piksel. Langkah stage aktif ditebalkan; langkah frame aktif disorot.",
+    "expand": "Perbesar",
+    "shrink": "Perkecil"
+  },
+  "code": {
+    "verbatim": "kode lga/ verbatim (repo localgradientactivity-)",
+    "viz_layer": "lapisan visualisasi (agwi), diperiksa terhadap lga/",
+    "protocol_note": "Stage 7 bukan bagian Algoritma 1; ini protokol evaluasi §4.2."
+  },
+  "param": {
+    "preset": "Setelan",
+    "table2": "Tabel 2 naskah",
+    "group_ablation": "Ablasi (Tabel 8)",
+    "group_grid": "Grid f_min × k_s (Tabel 4)",
+    "he_on": "HE",
+    "he_off": "Tanpa HE",
+    "advanced": "Parameter",
+    "reset": "Kembali ke Tabel 2",
+    "manuscript": "naskah",
+    "changed_badge": "Beda dari Tabel 2",
+    "f_min": "f_min",
+    "f_max": "f_max",
+    "k_steepness": "k_s",
+    "rho_center": "ρ_c",
+    "aspect": "γ",
+    "n_orientations": "N orientasi",
+    "kernel_size": "k (jendela)"
+  },
+  "img": {
+    "sample": "Sampel",
+    "synthetic": "Sintetis",
+    "upload": "Unggah",
+    "kind_step": "Tepi tangga",
+    "kind_bar": "Garis (bar)",
+    "kind_ridge": "Ridge",
+    "kind_disc": "Cakram",
+    "angle": "Sudut",
+    "width": "Lebar",
+    "radius": "Jari-jari",
+    "noise": "Noise σ",
+    "size": "Ukuran",
+    "make": "Buat",
+    "file": "Citra",
+    "gt_file": "GT (opsional, unggah dulu)",
+    "downscaled": "diperkecil ke sisi 640 px",
+    "kind_grain": "Butir jagung (grain tray)",
+    "grain_n": "Jumlah butir",
+    "shadow": "Bayangan kontak",
+    "gt_all": "silhouette + kontak",
+    "gt_contact": "kontak saja",
+    "grains": "butir",
+    "contact_px": "piksel garis kontak",
+    "grain_note": "Port synthetic_tray (ptbm_v2.py), 480×360; seed sama → citra sama.",
+    "group_demo": "Demo",
+    "group_bsds500": "BSDS500 test (Gambar 8 dan 10 naskah)",
+    "annotators": "anotator",
+    "jpeg_badge": "JPEG: dekoder bisa berbeda",
+    "jpeg_note": "JPEG didekode OpenCV di browser (build Pyodide); OpenCV native bisa memakai pustaka JPEG lain, sehingga piksel dan angkanya bisa sedikit berbeda. Untuk angka yang identik, unggah PNG."
+  },
+  "status": {
+    "runtime": "Memuat Pyodide (Python di browser)",
+    "packages": "Memuat numpy, Pillow, OpenCV",
+    "code": "Memuat kode lga/ dan agwi",
+    "eval_packages": "Memuat SciPy, scikit-image, pandas (evaluasi)",
+    "error": "Galat"
+  },
+  "side": {
+    "note": "Stage 1–6 = Algoritma 1 dan Gambar 2 naskah. Stage 7 = protokol evaluasi §4.2."
+  },
+  "stage_short": {
+    "s1": "Preprocessing",
+    "s2": "Aktivitas ρ_L",
+    "s3": "f₀, σ adaptif",
+    "s4": "Kernel ψ_imag",
+    "s5": "Respons R_o",
+    "s6": "Max + min-max",
+    "s7": "Evaluasi §4.2"
+  },
+  "stage_eq": {
+    "s1": "Eq. 1–2",
+    "s2": "Eq. 3–6",
+    "s3": "Eq. 7–9",
+    "s4": "Eq. 10",
+    "s5": "Eq. 11",
+    "s6": "Eq. 12–14",
+    "s7": "Eq. 15–19"
+  },
+  "error": {
+    "title": "Bagian ini gagal ditampilkan",
+    "hint": "Bagian lain tetap berjalan. Ganti frame atau parameter, atau coba lagi.",
+    "retry": "Coba lagi"
+  },
+  "info": {
+    "params": "Parameter yang dipakai",
+    "fidelity": "Cek fidelitas terhadap lga/",
+    "no_checks": "Stage ini tidak punya cek fidelitas.",
+    "image": "Citra",
+    "provenance": "Sumber kode",
+    "compute": "waktu hitung"
+  }
+}

@@ -1,0 +1,745 @@
+{
+ "_about": "Registri formula A-GWi, dibuat oleh python/tools/make_formulas.py (jangan diedit tangan). F2.n = Pers. (n) naskah JESA 59(9) 2495–2508; D2.x = definisi di teks/Algoritma 1; P2.x = langkah protokol §4.2 tanpa nomor persamaan.",
+ "roles": {
+  "in": {
+   "id": "input",
+   "en": "input"
+  },
+  "par": {
+   "id": "parameter",
+   "en": "parameter"
+  },
+  "mid": {
+   "id": "hasil antara",
+   "en": "intermediate"
+  },
+  "out": {
+   "id": "output",
+   "en": "output"
+  }
+ },
+ "formulas": [
+  {
+   "id": "F2.1",
+   "eq": 1,
+   "stage": 1,
+   "section": "3.1",
+   "algo_lines": [
+    1
+   ],
+   "kind": "equation",
+   "title": {
+    "id": "Grayscale ITU-R BT.601",
+    "en": "ITU-R BT.601 grayscale"
+   },
+   "latex": "\\vout{I_{\\mathrm{gray}}}(u,v) = 0.299\\,\\vin{R} + 0.587\\,\\vin{G} + 0.114\\,\\vin{B}",
+   "symbols": [
+    {
+     "tex": "R,G,B",
+     "role": "in",
+     "desc": {
+      "id": "kanal citra (0–255)",
+      "en": "image channels (0–255)"
+     }
+    },
+    {
+     "tex": "I_{\\mathrm{gray}}",
+     "role": "out",
+     "desc": {
+      "id": "citra grayscale 0–255",
+      "en": "grayscale image 0–255"
+     }
+    }
+   ],
+   "code_note": {
+    "id": "Citra dibaca dengan cv2.imread (urutan BGR). Jumlah dihitung dalam float64 lalu dipotong: np.clip(gray, 0, 255).astype(np.uint8), jadi floor, bukan pembulatan.",
+    "en": "The image is read with cv2.imread (BGR order). The sum is computed in float64 and then truncated: np.clip(gray, 0, 255).astype(np.uint8), i.e. floor, not rounding."
+   },
+   "code": {
+    "file": "lga/methods_v2.py",
+    "function": "preprocess"
+   }
+  },
+  {
+   "id": "F2.2",
+   "eq": 2,
+   "stage": 1,
+   "section": "3.1",
+   "algo_lines": [
+    1
+   ],
+   "kind": "equation",
+   "title": {
+    "id": "Histogram equalization dan normalisasi",
+    "en": "Histogram equalization and normalization"
+   },
+   "latex": "\\vout{I_{\\mathrm{norm}}}(u,v) = \\mathrm{HistEq}\\big(\\vin{I_{\\mathrm{gray}}}\\big)\\,/\\,255",
+   "symbols": [
+    {
+     "tex": "I_{\\mathrm{gray}}",
+     "role": "in",
+     "desc": {
+      "id": "hasil Pers. (1), uint8",
+      "en": "output of Eq. (1), uint8"
+     }
+    },
+    {
+     "tex": "I_{\\mathrm{norm}}",
+     "role": "out",
+     "desc": {
+      "id": "citra ternormalisasi di [0, 1], input semua metode",
+      "en": "normalized image in [0, 1], input of every method"
+     }
+    }
+   ],
+   "code_note": {
+    "id": "HistEq = cv2.equalizeHist. Paper 1 (GWi+ODPS) memakai PIL ImageOps.equalize; keduanya tidak selalu memberi level yang sama.",
+    "en": "HistEq = cv2.equalizeHist. Paper 1 (GWi+ODPS) uses PIL ImageOps.equalize; the two do not always give the same levels."
+   },
+   "code": {
+    "file": "lga/methods_v2.py",
+    "function": "preprocess"
+   }
+  },
+  {
+   "id": "F2.3",
+   "eq": 3,
+   "stage": 2,
+   "section": "3.2",
+   "algo_lines": [
+    2
+   ],
+   "kind": "equation",
+   "title": {
+    "id": "Turunan horizontal Sobel 5×5",
+    "en": "Horizontal Sobel derivative 5×5"
+   },
+   "latex": "\\vmid{G_x} = \\mathrm{Sobel}\\big(\\vin{I_{\\mathrm{norm}}},\\ dx = 1,\\ \\vpar{ksize} = 5\\big)",
+   "symbols": [
+    {
+     "tex": "I_{\\mathrm{norm}}",
+     "role": "in",
+     "desc": {
+      "id": "hasil Pers. (2)",
+      "en": "output of Eq. (2)"
+     }
+    },
+    {
+     "tex": "ksize",
+     "role": "par",
+     "desc": {
+      "id": "aperture Sobel (5)",
+      "en": "Sobel aperture (5)"
+     }
+    },
+    {
+     "tex": "G_x",
+     "role": "mid",
+     "desc": {
+      "id": "gradien arah kolom",
+      "en": "gradient along columns"
+     }
+    }
+   ],
+   "code_note": {
+    "id": "cv2.Sobel(I_norm, CV_64F, 1, 0, ksize=5), border bawaan OpenCV = reflect-101.",
+    "en": "cv2.Sobel(I_norm, CV_64F, 1, 0, ksize=5), OpenCV default border = reflect-101."
+   },
+   "code": {
+    "file": "lga/methods_v2.py",
+    "function": "estimate_density_sobel"
+   }
+  },
+  {
+   "id": "F2.4",
+   "eq": 4,
+   "stage": 2,
+   "section": "3.2",
+   "algo_lines": [
+    2
+   ],
+   "kind": "equation",
+   "title": {
+    "id": "Turunan vertikal Sobel 5×5",
+    "en": "Vertical Sobel derivative 5×5"
+   },
+   "latex": "\\vmid{G_y} = \\mathrm{Sobel}\\big(\\vin{I_{\\mathrm{norm}}},\\ dy = 1,\\ \\vpar{ksize} = 5\\big)",
+   "symbols": [
+    {
+     "tex": "G_y",
+     "role": "mid",
+     "desc": {
+      "id": "gradien arah baris",
+      "en": "gradient along rows"
+     }
+    }
+   ],
+   "code": {
+    "file": "lga/methods_v2.py",
+    "function": "estimate_density_sobel"
+   }
+  },
+  {
+   "id": "F2.5",
+   "eq": 5,
+   "stage": 2,
+   "section": "3.2",
+   "algo_lines": [
+    2
+   ],
+   "kind": "equation",
+   "title": {
+    "id": "Energi gradien",
+    "en": "Gradient energy"
+   },
+   "latex": "\\vmid{E_{\\mathrm{grad}}}(u,v) = \\sqrt{\\vin{G_x}^2 + \\vin{G_y}^2}",
+   "symbols": [
+    {
+     "tex": "E_{\\mathrm{grad}}",
+     "role": "mid",
+     "desc": {
+      "id": "magnitudo gradien Euclid",
+      "en": "Euclidean gradient magnitude"
+     }
+    }
+   ],
+   "code": {
+    "file": "lga/methods_v2.py",
+    "function": "estimate_density_sobel"
+   }
+  },
+  {
+   "id": "F2.6",
+   "eq": 6,
+   "stage": 2,
+   "section": "3.2",
+   "algo_lines": [
+    2
+   ],
+   "kind": "equation",
+   "title": {
+    "id": "Aktivitas gradien lokal",
+    "en": "Local gradient activity"
+   },
+   "latex": "\\vout{\\rho_L}(u,v) = \\mathrm{GaussianBlur}\\big(\\mathrm{minmax}(\\vin{E_{\\mathrm{grad}}}),\\ 5\\times 5\\big)",
+   "symbols": [
+    {
+     "tex": "\\rho_L",
+     "role": "out",
+     "desc": {
+      "id": "aktivitas gradien lokal, [0, 1]",
+      "en": "local gradient activity, [0, 1]"
+     }
+    }
+   ],
+   "code_note": {
+    "id": "cv2.normalize(NORM_MINMAX) lalu cv2.GaussianBlur((5, 5), 0): σ dihitung OpenCV dari ukuran, 0.3·((5−1)·0.5−1)+0.8 = 1.1. Karena blur dilakukan setelah min-max, maksimum ρ_L bisa < 1.",
+    "en": "cv2.normalize(NORM_MINMAX) then cv2.GaussianBlur((5, 5), 0): OpenCV derives σ from the size, 0.3·((5−1)·0.5−1)+0.8 = 1.1. Because the blur follows the min-max, the maximum of ρ_L can be < 1."
+   },
+   "code": {
+    "file": "lga/methods_v2.py",
+    "function": "estimate_density_sobel"
+   }
+  },
+  {
+   "id": "D2.1",
+   "eq": null,
+   "stage": 3,
+   "section": "3.3.1",
+   "algo_lines": [
+    4
+   ],
+   "kind": "definition",
+   "title": {
+    "id": "Fungsi logistik",
+    "en": "Logistic function"
+   },
+   "latex": "S(z) = \\frac{1}{1 + e^{-z}}",
+   "symbols": [],
+   "code": {
+    "file": "lga/methods_v2.py",
+    "function": "_agwi_svc"
+   }
+  },
+  {
+   "id": "F2.7",
+   "eq": 7,
+   "stage": 3,
+   "section": "3.3.1",
+   "algo_lines": [
+    4
+   ],
+   "kind": "equation",
+   "title": {
+    "id": "Frekuensi pusat adaptif",
+    "en": "Adaptive centre frequency"
+   },
+   "latex": "\\vout{f_{0,\\mathrm{adapt}}}(u,v) = \\vpar{f_{\\min}} + (\\vpar{f_{\\max}} - f_{\\min})\\,S\\big(\\vpar{k_s}\\,(\\vin{\\rho_L}(u,v) - \\vpar{\\rho_c})\\big)",
+   "symbols": [
+    {
+     "tex": "f_{\\min}, f_{\\max}",
+     "role": "par",
+     "desc": {
+      "id": "batas frekuensi 0.05 dan 0.45 siklus/piksel",
+      "en": "frequency bounds 0.05 and 0.45 cycles/pixel"
+     }
+    },
+    {
+     "tex": "k_s",
+     "role": "par",
+     "desc": {
+      "id": "kecuraman sigmoid (25)",
+      "en": "sigmoid steepness (25)"
+     }
+    },
+    {
+     "tex": "\\rho_c",
+     "role": "par",
+     "desc": {
+      "id": "pusat sigmoid (0.5)",
+      "en": "sigmoid centre (0.5)"
+     }
+    },
+    {
+     "tex": "f_{0,\\mathrm{adapt}}",
+     "role": "out",
+     "desc": {
+      "id": "frekuensi pusat per piksel",
+      "en": "per-pixel centre frequency"
+     }
+    }
+   ],
+   "code_note": {
+    "id": "Median ρ_L di BSDS500 sekitar 0.09 (teks 0.091; Gbr. 5: 0.087; Gbr. 7: 0.096), jadi argumen sigmoid ≈ 25·(0.091 − 0.5) = −10.2 dan sebagian besar piksel mendapat f₀ ≈ f_min (§5.3: 92.8 % dalam 1 % dari f_min).",
+    "en": "The median of ρ_L on BSDS500 is about 0.09 (text 0.091; Fig. 5: 0.087; Fig. 7: 0.096), so the sigmoid argument is ≈ 25·(0.091 − 0.5) = −10.2 and most pixels get f₀ ≈ f_min (§5.3: 92.8 % within 1 % of f_min)."
+   },
+   "code": {
+    "file": "lga/methods_v2.py",
+    "function": "_agwi_svc"
+   }
+  },
+  {
+   "id": "F2.8",
+   "eq": 8,
+   "stage": 3,
+   "section": "3.3.2",
+   "algo_lines": [
+    5
+   ],
+   "kind": "equation",
+   "title": {
+    "id": "Skala adaptif",
+    "en": "Adaptive scale"
+   },
+   "latex": "\\vout{\\sigma_{\\mathrm{adapt}}}(u,v) = \\vpar{c}\\,/\\,\\vin{f_{0,\\mathrm{adapt}}}(u,v),\\qquad c = \\frac{\\sqrt{\\ln 2 / 2}}{\\pi} = 0.1874",
+   "symbols": [
+    {
+     "tex": "c",
+     "role": "par",
+     "desc": {
+      "id": "koefisien skala",
+      "en": "scale coefficient"
+     }
+    },
+    {
+     "tex": "\\sigma_{\\mathrm{adapt}}",
+     "role": "out",
+     "desc": {
+      "id": "skala Gaussian per piksel, 0.42–3.75 piksel",
+      "en": "per-pixel Gaussian scale, 0.42–3.75 pixels"
+     }
+    }
+   ],
+   "code_note": {
+    "id": "Kode: SIGMA_COEF['paper'] = 0.187391. Naskah menyebut jendela 7×7 menyimpan 88 % massa envelope di f_max dan 11 % di f_min; perhitungan langsung (jumlah envelope dalam 7×7 dibanding integral penuh) memberi ±100 % dan ±23 %, dan repo tidak memuat skrip angka itu.",
+    "en": "Code: SIGMA_COEF['paper'] = 0.187391. The paper says the 7×7 window keeps 88 % of the envelope mass at f_max and 11 % at f_min; a direct computation (envelope sum inside 7×7 over the full integral) gives about 100 % and 23 %, and the repository has no script for those figures."
+   },
+   "code": {
+    "file": "lga/methods_v2.py",
+    "function": "_agwi_svc"
+   }
+  },
+  {
+   "id": "F2.9",
+   "eq": 9,
+   "stage": 3,
+   "section": "3.3.2",
+   "algo_lines": [
+    5,
+    6
+   ],
+   "kind": "equation",
+   "title": {
+    "id": "Lebar envelope dua sumbu",
+    "en": "Envelope widths along the two axes"
+   },
+   "latex": "\\vout{\\sigma_x} = \\vin{\\sigma_{\\mathrm{adapt}}},\\qquad \\vout{\\sigma_y} = \\sigma_{\\mathrm{adapt}}\\,/\\,\\vpar{\\gamma}",
+   "symbols": [
+    {
+     "tex": "\\gamma",
+     "role": "par",
+     "desc": {
+      "id": "rasio aspek (0.5), jadi σ_y = 2σ_x",
+      "en": "aspect ratio (0.5), so σ_y = 2σ_x"
+     }
+    }
+   ],
+   "code": {
+    "file": "lga/methods_v2.py",
+    "function": "_agwi_svc"
+   }
+  },
+  {
+   "id": "D2.2",
+   "eq": null,
+   "stage": 4,
+   "section": "3.4",
+   "algo_lines": [
+    8
+   ],
+   "kind": "definition",
+   "title": {
+    "id": "Orientasi",
+    "en": "Orientations"
+   },
+   "latex": "\\vmid{\\theta_o} = o\\cdot\\frac{\\pi}{\\vpar{N}},\\quad o = 0,\\dots,N-1",
+   "symbols": [
+    {
+     "tex": "N",
+     "role": "par",
+     "desc": {
+      "id": "jumlah orientasi (8, jarak 22.5°)",
+      "en": "number of orientations (8, 22.5° apart)"
+     }
+    }
+   ],
+   "code_note": {
+    "id": "Di _agwi_svc, m (x di kode) adalah offset BARIS, jadi pada θ = 0 carrier berjalan ke bawah (merespons tepi horizontal). Pada GWi statis (gabor_imaginary) x adalah kolom. Maksimum atas 8 orientasi sama, tetapi peta per-θ bergeser θ → 90° − θ.",
+    "en": "In _agwi_svc, m (x in the code) is the ROW offset, so at θ = 0 the carrier runs down the rows (responds to horizontal edges). In static GWi (gabor_imaginary) x is the column. The maximum over the 8 orientations is the same, but the per-θ maps are relabelled θ → 90° − θ."
+   },
+   "code": {
+    "file": "lga/methods_v2.py",
+    "function": "_agwi_svc"
+   }
+  },
+  {
+   "id": "D2.3",
+   "eq": null,
+   "stage": 4,
+   "section": "3.4",
+   "algo_lines": [
+    9
+   ],
+   "kind": "definition",
+   "title": {
+    "id": "Indeks terputar",
+    "en": "Rotated indices"
+   },
+   "latex": "\\vmid{m'} = m\\cos\\theta_o + n\\sin\\theta_o,\\qquad \\vmid{n'} = -m\\sin\\theta_o + n\\cos\\theta_o,\\qquad m,n \\in \\{-3,\\dots,3\\}",
+   "symbols": [],
+   "code": {
+    "file": "lga/methods_v2.py",
+    "function": "_agwi_svc"
+   }
+  },
+  {
+   "id": "F2.10",
+   "eq": 10,
+   "stage": 4,
+   "section": "3.4",
+   "algo_lines": [
+    9
+   ],
+   "kind": "equation",
+   "title": {
+    "id": "Kernel imaginer per piksel",
+    "en": "Per-pixel imaginary kernel"
+   },
+   "latex": "\\vout{\\psi_{\\mathrm{imag}}}(m,n) = \\exp\\!\\Big[-0.5\\Big(\\frac{\\vmid{m'}^2}{\\vin{\\sigma_x}^2} + \\frac{\\vmid{n'}^2}{\\vin{\\sigma_y}^2}\\Big)\\Big]\\,\\sin\\!\\big(2\\pi\\,\\vin{f_{0,\\mathrm{adapt}}}\\,m'\\big)",
+   "symbols": [
+    {
+     "tex": "\\psi_{\\mathrm{imag}}",
+     "role": "out",
+     "desc": {
+      "id": "kernel 7×7, berbeda di setiap piksel",
+      "en": "7×7 kernel, different at every pixel"
+     }
+    }
+   ],
+   "code_note": {
+    "id": "Kernel tidak dinormalisasi: norma L2-nya 3.010 di f_min dan 0.030 di f_max (§3.5), sehingga amplitudo respons ikut berubah dengan ρ_L. Varian A11 menormalkan L2.",
+    "en": "The kernel is not normalized: its L2 norm is 3.010 at f_min and 0.030 at f_max (§3.5), so the response amplitude changes with ρ_L. Variant A11 applies L2 normalization."
+   },
+   "code": {
+    "file": "lga/methods_v2.py",
+    "function": "_agwi_svc"
+   }
+  },
+  {
+   "id": "F2.11",
+   "eq": 11,
+   "stage": 5,
+   "section": "3.5",
+   "algo_lines": [
+    10
+   ],
+   "kind": "equation",
+   "title": {
+    "id": "Konvolusi bervariasi spasial",
+    "en": "Spatially varying convolution"
+   },
+   "latex": "\\vout{R_o}(u,v) = \\sum_{m}\\sum_{n} \\vin{I_{\\mathrm{norm}}}(u+m,\\,v+n)\\,\\vin{\\psi_{\\mathrm{imag}}}(m,n)",
+   "symbols": [
+    {
+     "tex": "R_o",
+     "role": "out",
+     "desc": {
+      "id": "respons bertanda pada orientasi θ_o",
+      "en": "signed response at orientation θ_o"
+     }
+    }
+   ],
+   "code_note": {
+    "id": "Ditulis sebagai korelasi. Padding = cv2.BORDER_REFLECT (piksel tepi diulang: fedcba|abcdef), berbeda dengan reflect-101 bawaan Sobel/Gaussian di Stage 2. Di browser dihitung agwi/vec.py (tanpa Numba), identik bit dengan _agwi_svc.",
+    "en": "Written as a correlation. Padding = cv2.BORDER_REFLECT (edge pixel repeated: fedcba|abcdef), unlike the reflect-101 default of Sobel/Gaussian in Stage 2. In the browser it is computed by agwi/vec.py (no Numba), bit-identical to _agwi_svc."
+   },
+   "code": {
+    "file": "lga/methods_v2.py",
+    "function": "_agwi_svc"
+   }
+  },
+  {
+   "id": "F2.12",
+   "eq": 12,
+   "stage": 6,
+   "section": "3.6",
+   "algo_lines": [
+    11
+   ],
+   "kind": "equation",
+   "title": {
+    "id": "Magnitudo per orientasi",
+    "en": "Magnitude per orientation"
+   },
+   "latex": "\\vout{M_o}(u,v) = \\big|\\vin{R_o}(u,v)\\big|",
+   "symbols": [],
+   "code": {
+    "file": "lga/methods_v2.py",
+    "function": "_agwi_svc"
+   }
+  },
+  {
+   "id": "F2.13",
+   "eq": 13,
+   "stage": 6,
+   "section": "3.6",
+   "algo_lines": [
+    11,
+    13
+   ],
+   "kind": "equation",
+   "title": {
+    "id": "Max-pooling lintas orientasi",
+    "en": "Cross-orientation max pooling"
+   },
+   "latex": "\\vout{E_{\\mathrm{AGWi}}}(u,v) = \\max_o \\vin{M_o}(u,v)",
+   "symbols": [],
+   "code_note": {
+    "id": "Kode memulai mag = 0 dan mengganti bila |R| > mag (sama dengan maksimum karena |R| ≥ 0).",
+    "en": "The code starts at mag = 0 and replaces it when |R| > mag (equal to the maximum since |R| ≥ 0)."
+   },
+   "code": {
+    "file": "lga/methods_v2.py",
+    "function": "_agwi_svc"
+   }
+  },
+  {
+   "id": "F2.14",
+   "eq": 14,
+   "stage": 6,
+   "section": "3.6",
+   "algo_lines": [
+    15
+   ],
+   "kind": "equation",
+   "title": {
+    "id": "Normalisasi min-max per citra",
+    "en": "Per-image min-max normalization"
+   },
+   "latex": "\\vout{E_{\\mathrm{norm}}} = \\frac{\\vin{E_{\\mathrm{AGWi}}} - \\min E_{\\mathrm{AGWi}}}{\\max E_{\\mathrm{AGWi}} - \\min E_{\\mathrm{AGWi}}}",
+   "symbols": [],
+   "code_note": {
+    "id": "Dilakukan saat peta disimpan sebagai PNG (run_experiment.save_magnitude_png), lihat P2.1.",
+    "en": "Done when the map is saved as PNG (run_experiment.save_magnitude_png), see P2.1."
+   }
+  },
+  {
+   "id": "P2.1",
+   "eq": null,
+   "stage": 7,
+   "section": "4.2",
+   "algo_lines": [],
+   "kind": "protocol",
+   "title": {
+    "id": "Peta 8-bit yang dievaluasi",
+    "en": "8-bit map that is evaluated"
+   },
+   "latex": "\\vout{\\hat E} = \\big\\lfloor 255\\,\\vin{E_{\\mathrm{norm}}} \\big\\rfloor / 255",
+   "symbols": [],
+   "code_note": {
+    "id": "(norm·255).astype(np.uint8) memotong (floor). evaluate_v2 membaca PNG lalu membagi 255 (float32).",
+    "en": "(norm·255).astype(np.uint8) truncates (floor). evaluate_v2 reads the PNG and divides by 255 (float32)."
+   },
+   "code": {
+    "file": "lga/evaluate_v2.py",
+    "function": "load_pred_png"
+   }
+  },
+  {
+   "id": "P2.2",
+   "eq": null,
+   "stage": 7,
+   "section": "4.2",
+   "algo_lines": [],
+   "kind": "protocol",
+   "title": {
+    "id": "Threshold dan thinning",
+    "en": "Threshold and thinning"
+   },
+   "latex": "\\vout{B_t} = \\mathrm{thin}\\big([\\,\\vin{\\hat E} \\ge \\vpar{t}\\,]\\big),\\quad t \\in \\{0.01, 0.02, \\dots, 0.99\\}",
+   "symbols": [],
+   "code_note": {
+    "id": "99 ambang = linspace(1/100, 99/100, 99); skimage.morphology.thin, juga pada GT.",
+    "en": "99 thresholds = linspace(1/100, 99/100, 99); skimage.morphology.thin, also applied to the GT."
+   },
+   "code": {
+    "file": "lga/evaluate_v2.py",
+    "function": "evaluate_threshold"
+   }
+  },
+  {
+   "id": "P2.3",
+   "eq": null,
+   "stage": 7,
+   "section": "4.2",
+   "algo_lines": [],
+   "kind": "protocol",
+   "title": {
+    "id": "Matching per anotator",
+    "en": "Matching per annotator"
+   },
+   "latex": "\\|p - g\\| \\le \\vpar{\\tau} = 0.0075\\cdot\\sqrt{H^2 + W^2}",
+   "symbols": [],
+   "code_note": {
+    "id": "KDTree.query_ball_point, lalu greedy satu-ke-satu menurut jarak naik, per anotator. Prediksi benar bila cocok dengan minimal satu anotator; cntR dijumlah atas anotator.",
+    "en": "KDTree.query_ball_point, then greedy one-to-one by increasing distance, per annotator. A prediction is correct if it matches at least one annotator; cntR is summed over annotators."
+   },
+   "code": {
+    "file": "lga/evaluate_v2.py",
+    "function": "match_single_annotator"
+   }
+  },
+  {
+   "id": "F2.15",
+   "eq": 15,
+   "stage": 7,
+   "section": "4.2",
+   "algo_lines": [],
+   "kind": "equation",
+   "title": {
+    "id": "Recall",
+    "en": "Recall"
+   },
+   "latex": "\\vout{R}(t) = \\vin{cntR}(t)\\,/\\,\\vin{sumR}(t)",
+   "symbols": [],
+   "code": {
+    "file": "lga/evaluate_v2.py",
+    "function": "_prf"
+   }
+  },
+  {
+   "id": "F2.16",
+   "eq": 16,
+   "stage": 7,
+   "section": "4.2",
+   "algo_lines": [],
+   "kind": "equation",
+   "title": {
+    "id": "Precision",
+    "en": "Precision"
+   },
+   "latex": "\\vout{P}(t) = \\vin{cntP}(t)\\,/\\,\\vin{sumP}(t)",
+   "symbols": [],
+   "code": {
+    "file": "lga/evaluate_v2.py",
+    "function": "_prf"
+   }
+  },
+  {
+   "id": "F2.17",
+   "eq": 17,
+   "stage": 7,
+   "section": "4.2",
+   "algo_lines": [],
+   "kind": "equation",
+   "title": {
+    "id": "F-measure",
+    "en": "F-measure"
+   },
+   "latex": "\\vout{F}(t) = \\frac{2\\,P(t)\\,R(t)}{P(t) + R(t)}",
+   "symbols": [],
+   "code_note": {
+    "id": "Penyebut dijaga dengan EPS = 1e-10.",
+    "en": "Denominators are guarded with EPS = 1e-10."
+   },
+   "code": {
+    "file": "lga/evaluate_v2.py",
+    "function": "_prf"
+   }
+  },
+  {
+   "id": "F2.18",
+   "eq": 18,
+   "stage": 7,
+   "section": "4.2",
+   "algo_lines": [],
+   "kind": "equation",
+   "title": {
+    "id": "ODS",
+    "en": "ODS"
+   },
+   "latex": "\\mathrm{ODS} = \\max_t F(t)",
+   "symbols": [],
+   "code_note": {
+    "id": "Hitungan dijumlah atas citra sebelum P/R/F. Di aplikasi ini hanya satu citra, jadi bukan angka Tabel 5/6.",
+    "en": "Counts are summed over images before P/R/F. This app has one image, so this is not the number of Tables 5/6."
+   },
+   "code": {
+    "file": "lga/evaluate_v2.py",
+    "function": "aggregate"
+   }
+  },
+  {
+   "id": "F2.19",
+   "eq": 19,
+   "stage": 7,
+   "section": "4.2",
+   "algo_lines": [],
+   "kind": "equation",
+   "title": {
+    "id": "OIS",
+    "en": "OIS"
+   },
+   "latex": "\\mathrm{OIS} = F\\ \\text{evaluated at}\\ t_i^{*} = \\arg\\max_t F_i(t)",
+   "symbols": [],
+   "code_note": {
+    "id": "Hitungan pada t terbaik tiap citra diakumulasi, lalu P/R/F dihitung sekali (bukan rata-rata F per citra). AP = luas kurva PR dataset dengan precision dibuat monoton.",
+    "en": "The counts at each image's best t are accumulated, then P/R/F are computed once (not a mean of per-image F). AP = area under the dataset PR curve with monotone precision."
+   },
+   "code": {
+    "file": "lga/evaluate_v2.py",
+    "function": "aggregate"
+   }
+  }
+ ]
+}

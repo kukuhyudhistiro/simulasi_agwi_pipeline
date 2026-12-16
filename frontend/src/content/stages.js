@@ -1,0 +1,31 @@
+// Stages of the A-GWi paper (Figure 2: six method stages) plus the Section 4.2
+// protocol (7). `ops`: engine operations whose results the stage view needs
+// (docs/03_API_CONTRACT.md). `frames`: animation sub-steps; `formulas` are highlighted
+// while the frame is shown, `dur` scales the frame duration, `sweep` animates theta over
+// the N orientations. `pending`: stage not built yet (Langkah 3-5 of
+// docs/00_RENCANA_KERJA.md); it shows its formulas and a notice, and requests nothing.
+export const STAGES = [
+  { n: 1, key: 's1', op: 'preprocess', ops: ['preprocess'], formulas: ['F2.1', 'F2.2'], algo: [1],
+    frames: [
+      { key: 'rgb', formulas: [] },
+      { key: 'gray', formulas: ['F2.1'] },
+      { key: 'histogram', formulas: ['F2.2'], dur: 1.5 },
+      { key: 'he', formulas: ['F2.2'] },
+      { key: 'norm', formulas: ['F2.2'] },
+    ] },
+  { n: 2, key: 's2', op: 'activity', ops: [], formulas: ['F2.3', 'F2.4', 'F2.5', 'F2.6'], algo: [2], pending: 3,
+    frames: [{ key: 'pending', formulas: ['F2.3', 'F2.4', 'F2.5', 'F2.6'] }] },
+  { n: 3, key: 's3', op: 'adaptive', ops: [], formulas: ['D2.1', 'F2.7', 'F2.8', 'F2.9'], algo: [3, 4, 5, 6], pending: 3,
+    frames: [{ key: 'pending', formulas: ['D2.1', 'F2.7', 'F2.8', 'F2.9'] }] },
+  { n: 4, key: 's4', op: 'kernel', ops: [], formulas: ['D2.2', 'D2.3', 'F2.10'], algo: [7, 8, 9], pending: 4,
+    frames: [{ key: 'pending', formulas: ['D2.2', 'D2.3', 'F2.10'] }] },
+  { n: 5, key: 's5', op: 'response', ops: [], formulas: ['F2.11'], algo: [10], pending: 4,
+    frames: [{ key: 'pending', formulas: ['F2.11'] }] },
+  { n: 6, key: 's6', op: 'max_pooling', ops: [], formulas: ['F2.12', 'F2.13', 'F2.14'], algo: [11, 12, 13, 14, 15, 16], pending: 4,
+    frames: [{ key: 'pending', formulas: ['F2.12', 'F2.13', 'F2.14'] }] },
+  { n: 7, key: 's7', op: 'final', ops: [], formulas: ['P2.1', 'P2.2', 'P2.3', 'F2.15', 'F2.16', 'F2.17', 'F2.18', 'F2.19'],
+    algo: [], protocol: true, pending: 5,
+    frames: [{ key: 'pending', formulas: ['P2.1', 'P2.2', 'P2.3', 'F2.15', 'F2.16', 'F2.17', 'F2.18', 'F2.19'] }] },
+]
+
+export const stageByN = Object.fromEntries(STAGES.map((s) => [s.n, s]))

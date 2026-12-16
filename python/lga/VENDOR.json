@@ -1,0 +1,10 @@
+{
+  "repo": "kukuhyudhistiro/localgradientactivity-",
+  "path": "scripts",
+  "commit": "ed5ce905ba0398dad9f81cbb61151b22e9d53c60",
+  "license": "MIT (c) 2026 Kukuh Yudhistiro",
+  "files": {
+    "methods_v2.py": "fa9c177f9cafde8ffed3f6c2266e80831515755dfa46088d199633bc7a626c3b",
+    "evaluate_v2.py": "87c6b814741f29273bbca1e6420efdf92f8b1369e579ae0ed6466819406bd47b"
+  }
+}

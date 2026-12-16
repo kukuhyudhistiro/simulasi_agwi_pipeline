@@ -1,0 +1,11 @@
+{
+  "package": "phasepack",
+  "version": "1.5",
+  "source": "https://pypi.org/project/phasepack/1.5/ (sdist phasepack-1.5.tar.gz)",
+  "sha256_sdist": "d9f8474cd684e674e11572acda18fb32a624fef2be3c691ac3c24b88f95bc0ad",
+  "upstream": "https://github.com/alimuldal/phasepack",
+  "license": "MIT (notice in README and in each module header)",
+  "authors": "Alistair Muldal (Python translation of Peter Kovesi's MATLAB phasecong3)",
+  "modified": false,
+  "why": "Phase congruency baseline of Table 5 (rev.methods._pc imports phasepack). PyPI has only an sdist, which Pyodide's micropip cannot install; the pure-Python modules are copied unchanged so the browser runs the same code as the revision."
+}
