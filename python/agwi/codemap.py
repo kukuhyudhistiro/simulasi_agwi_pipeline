@@ -22,6 +22,14 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 FORMULA_CODE = {
     "F2.1": [("lga.methods_v2", "preprocess")],
     "F2.2": [("lga.methods_v2", "preprocess")],
+    "F2.3": [("lga.methods_v2", "estimate_density_sobel")],
+    "F2.4": [("lga.methods_v2", "estimate_density_sobel")],
+    "F2.5": [("lga.methods_v2", "estimate_density_sobel")],
+    "F2.6": [("lga.methods_v2", "estimate_density_sobel"), ("lga.methods_v2", "transform_rho")],
+    "D2.1": [("lga.methods_v2", "_agwi_svc"), ("lga.methods_v2", "compute_f0_sigma_maps")],
+    "F2.7": [("lga.methods_v2", "_agwi_svc"), ("lga.methods_v2", "compute_f0_sigma_maps")],
+    "F2.8": [("lga.methods_v2", "_agwi_svc")],
+    "F2.9": [("lga.methods_v2", "_agwi_svc")],
 }
 
 _MARK = re.compile(r"#\s*\[(?P<id>[A-Z]\d\.\d+)\]\s*(?P<edge>begin|end)")

@@ -59,7 +59,16 @@
     "histogram": "Histogram",
     "he": "Histogram equalization",
     "norm": "Normalisasi",
-    "pending": "Belum dibuat"
+    "pending": "Belum dibuat",
+    "gx": "Sobel G_x",
+    "gy": "Sobel G_y",
+    "energy": "Energi gradien",
+    "minmax": "Min-max",
+    "rho": "Aktivitas ρ_L",
+    "sigmoid": "Sigmoid ρ_L → f₀",
+    "f0": "Peta f₀",
+    "sigma": "Peta σ",
+    "envelope": "Envelope σ_x, σ_y"
   },
   "visual": {
     "computing": "Menghitung…",
@@ -72,7 +81,19 @@
     "fidelity": "identik dengan methods_v2",
     "multi_gt": "GT {n} anotator, dihitung seperti protokol naskah: R menjumlahkan piksel GT yang cocok per anotator (sumR = total piksel GT semua anotator); prediksi dihitung benar bila cocok dengan minimal satu anotator. Peta menampilkan gabungan GT.",
     "pending": "Visualisasi stage ini dibuat pada Langkah {n} rencana kerja. Formula, catatan naskah vs kode, dan Algoritma 1 sudah bisa dibaca di panel kanan.",
-    "final_result": "Hasil akhir E_norm"
+    "final_result": "Hasil akhir E_norm",
+    "variance_note": "Ablasi A8: ρ_L dihitung dari variansi lokal 5×5 (estimate_density_variance), tanpa Sobel. Lihat frame energi.",
+    "sobel_note": "Kernel dari cv2.getDerivKernels; tepi citra memakai reflect-101 (bawaan OpenCV).",
+    "robust_view": "Tampilan kontras (persentil 99.5)",
+    "above_center": "piksel ρ_L > ρ_c:",
+    "rho_paper": "Naskah (BSDS500, seluruh citra test): median ρ_L ≈ 0.091 (teks; Gbr. 5: 0.087; Gbr. 7: 0.096), jauh di bawah ρ_c = 0.5. Angka di atas hanya untuk citra ini.",
+    "pixel": "Piksel",
+    "sigmoid_paper": "Naskah: di median ρ_L = 0.091, argumen sigmoid = 25 × (0.091 − 0.5) = −10.2, sehingga S ≈ 3.6·10⁻⁵ dan f₀ ≈ f_min.",
+    "at_fmin": "piksel dengan f₀ dalam 1 % rentang dari f_min",
+    "above_mid": "f₀ di atas titik tengah",
+    "f0_paper": "Naskah §5.3: 92.8 % piksel BSDS500 berada dalam 1 % dari f_min (definisi dari scripts/diagnose_adaptation.py: f₀ < f_min + 0.01·(f_max − f_min)).",
+    "sigma_note": "Naskah §3.3.2: σ berkisar 0.42–3.75 piksel untuk f₀ ∈ [0.05, 0.45]. Di f_min, σ_y = 7.5 px jauh melebihi jendela 7×7.",
+    "envelope_note": "Di f_min, λ = 20 px: jendela 7×7 hanya memuat sekitar sepertiga periode carrier, jadi kernel bekerja seperti filter turunan pertama. Di f_max, λ ≈ 2.2 px dan envelope sempit. Catatan T5: klaim naskah 88 %/11 % massa envelope di dalam jendela belum dapat direproduksi (lihat panel Formula, Pers. 8)."
   },
   "trace": {
     "pixel": "Piksel",

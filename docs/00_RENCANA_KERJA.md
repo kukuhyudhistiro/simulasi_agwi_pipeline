@@ -164,6 +164,23 @@ Disalin dari `simulasi_pipeline_gwiodps` lalu disesuaikan: ODPS, halaman Perband
 Catatan: sumber selisih ~1e-15 Pyodide vs native (OpenCV 4.11 vs 4.13 atau libm) belum dipilah;
 tes lintas runtime memakai toleransi rel 1e-12 dan hash PNG 8-bit, yang lulus.
 
+## 5c. Hasil Langkah 3 (Stage 2–3, 16 Des 2026)
+
+| Bagian | Isi |
+|---|---|
+| Stage 2 `activity` | Sobel 5×5 G_x/G_y → E_grad → min-max → GaussianBlur 5×5 (σ = 1.1) = ρ_L; ablasi A8 (variansi), A13 (cdf), A7 (shuffle). Frame: G_x + kernel Sobel, G_y, E_grad, min-max, ρ_L + histogram (median vs ρ_c) |
+| Stage 3 `adaptive` | Sigmoid → f₀, σ_x = c/f₀, σ_y = σ_x/γ lewat `vec.adaptive_maps` (urutan operasi `_agwi_svc`). Frame: kurva f₀(ρ_L) di atas histogram ρ_L, peta f₀ vs ρ_L, peta σ, elips envelope 1σ/2σ di jendela 7×7 (piksel, f_min, f_max) |
+| Statistik | median/p99 ρ_L, argumen sigmoid di median, % piksel f₀ dalam 1 % rentang dari f_min (definisi `scripts/diagnose_adaptation.py`, angka 92.8 % naskah §5.3) |
+| Fidelitas | ρ_L == `estimate_density_sobel`/`_variance` (+ `transform_rho`); f₀, σ_x == `compute_f0_sigma_maps`: identik bit |
+
+| Uji | Hasil |
+|---|---|
+| `pytest` native | 66 lulus, 1 dilewati (baru: `test_stage23.py`, 11 preset × 2 citra) |
+| `npm run check:pyodide` | lulus |
+| Browser | Stage 2 (5 frame) dan Stage 3 (4 frame) tampil, badge fidelitas ✓, trace F2.3–F2.9 |
+
+Contoh angka per citra (Tabel 2): jagung3 median ρ_L 0.070; BSDS 3063 median 0.036, 98.8 % piksel f₀ ≈ f_min.
+
 ## 6. Keputusan
 
 Diputuskan 16 Des 2026:

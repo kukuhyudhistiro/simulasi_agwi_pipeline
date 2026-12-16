@@ -27,7 +27,7 @@ from .errors import ApiError
 STAGE_OF = {"preprocess": 1, "activity": 2, "adaptive": 3, "kernel": 4,
             "response": 5, "max_pooling": 6, "final": 7}
 OPS = ("meta", "load_image", *STAGE_OF, "trace_pixel")
-IMPLEMENTED = {1}          # grows with Langkah 3-5 of docs/00_RENCANA_KERJA.md
+IMPLEMENTED = {1, 2, 3}          # grows with Langkah 3-5 of docs/00_RENCANA_KERJA.md
 
 FORMULAS = {1: ["F2.1", "F2.2"],
             2: ["F2.3", "F2.4", "F2.5", "F2.6"],
@@ -94,6 +94,10 @@ def _run(img: dict, p: dict, n: int, o: dict) -> dict:
     t0 = time.perf_counter()
     if n == 1:
         res = stages.s1_preprocess(img["rgb"], p)
+    elif n == 2:
+        res = stages.s2_activity(_run(img, p, 1, o)["keep"]["I"], p)
+    elif n == 3:
+        res = stages.s3_adaptive(_run(img, p, 2, o)["keep"]["rho"], p)
     else:  # pragma: no cover
         raise ValueError(n)
     res["compute_ms"] = (time.perf_counter() - t0) * 1000.0

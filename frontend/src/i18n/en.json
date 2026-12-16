@@ -59,7 +59,16 @@
     "histogram": "Histogram",
     "he": "Histogram equalization",
     "norm": "Normalization",
-    "pending": "Not built yet"
+    "pending": "Not built yet",
+    "gx": "Sobel G_x",
+    "gy": "Sobel G_y",
+    "energy": "Gradient energy",
+    "minmax": "Min-max",
+    "rho": "Activity ρ_L",
+    "sigmoid": "Sigmoid ρ_L → f₀",
+    "f0": "f₀ map",
+    "sigma": "σ map",
+    "envelope": "Envelope σ_x, σ_y"
   },
   "visual": {
     "computing": "Computing…",
@@ -72,7 +81,19 @@
     "fidelity": "identical to methods_v2",
     "multi_gt": "GT from {n} annotators, counted as in the manuscript protocol: R sums the matched GT pixels per annotator (sumR = GT pixels of all annotators); a prediction counts as correct if it matches at least one annotator. The map shows the union of the GTs.",
     "pending": "This stage's visualization is built in Step {n} of the work plan. The formulas, paper-vs-code notes and Algorithm 1 can already be read in the right panel.",
-    "final_result": "Final result E_norm"
+    "final_result": "Final result E_norm",
+    "variance_note": "Ablation A8: ρ_L comes from the 5×5 local variance (estimate_density_variance), without Sobel. See the energy frame.",
+    "sobel_note": "Kernel from cv2.getDerivKernels; image borders use reflect-101 (OpenCV default).",
+    "robust_view": "Contrast view (99.5th percentile)",
+    "above_center": "pixels with ρ_L > ρ_c:",
+    "rho_paper": "Paper (BSDS500, whole test set): median ρ_L ≈ 0.091 (text; Fig. 5: 0.087; Fig. 7: 0.096), far below ρ_c = 0.5. The numbers above are for this image only.",
+    "pixel": "Pixel",
+    "sigmoid_paper": "Paper: at the median ρ_L = 0.091 the sigmoid argument is 25 × (0.091 − 0.5) = −10.2, so S ≈ 3.6·10⁻⁵ and f₀ ≈ f_min.",
+    "at_fmin": "pixels with f₀ within 1 % of the range from f_min",
+    "above_mid": "f₀ above the midpoint",
+    "f0_paper": "Paper §5.3: 92.8 % of BSDS500 pixels lie within 1 % of f_min (definition from scripts/diagnose_adaptation.py: f₀ < f_min + 0.01·(f_max − f_min)).",
+    "sigma_note": "Paper §3.3.2: σ ranges over 0.42–3.75 pixels for f₀ ∈ [0.05, 0.45]. At f_min, σ_y = 7.5 px is far wider than the 7×7 window.",
+    "envelope_note": "At f_min, λ = 20 px: the 7×7 window holds about a third of a carrier period, so the kernel acts like a first-derivative filter. At f_max, λ ≈ 2.2 px and the envelope is narrow. Note T5: the paper's 88 %/11 % envelope mass inside the window could not be reproduced (see the Formula panel, Eq. 8)."
   },
   "trace": {
     "pixel": "Pixel",

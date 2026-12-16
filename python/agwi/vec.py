@@ -43,17 +43,25 @@ def adaptive_maps(rho_L: np.ndarray, k_s: float, f_min: float, f_max: float,
     ``np.maximum(f0, 1e-9)`` and returns only sigma); it reproduces the kernel loop.
     """
     rho = rho_L
+    # [D2.1] begin
     f_sig = 1.0 / (1.0 + np.exp(-k_s * (rho - rho_center)))
+    # [D2.1] end
+    # [F2.7] begin
     if adapt_freq:
         f0 = f_min + (f_max - f_min) * f_sig
     else:
         f0 = np.full(rho.shape, f_static, dtype=np.float64)
+    # [F2.7] end
+    # [F2.8] begin
     if adapt_scale:
         f_for_sigma = f_min + (f_max - f_min) * f_sig
         sigma_x = sigma_coef / f_for_sigma
     else:
         sigma_x = np.full(rho.shape, sigma_static, dtype=np.float64)
+    # [F2.8] end
+    # [F2.9] begin
     sigma_y = sigma_x / aspect
+    # [F2.9] end
     return f0, sigma_x, sigma_y
 
 

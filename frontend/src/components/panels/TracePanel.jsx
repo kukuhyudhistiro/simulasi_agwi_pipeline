@@ -8,7 +8,11 @@ import { useI18n } from '../../i18n/I18nContext.jsx'
 // both themes (terminal colours are fixed, see .terminal in app.css).
 const show = (v) => {
   if (v == null) return '–'
-  if (typeof v === 'number') return Number.isInteger(v) ? String(v) : String(+v.toFixed(6))
+  if (typeof v === 'number') {
+    if (Number.isInteger(v)) return String(v)
+    if (v !== 0 && Math.abs(v) < 1e-3) return v.toExponential(3)
+    return String(+v.toFixed(6))
+  }
   if (typeof v === 'boolean') return v ? 'true' : 'false'
   if (Array.isArray(v)) return `[${v.map(show).join(', ')}]`
   if (typeof v === 'object') return Object.entries(v).map(([k, x]) => `${k}=${show(x)}`).join(' ')

@@ -74,3 +74,112 @@ def s1_preprocess(rgb: np.ndarray, p: dict) -> dict:
         fidelity=checks,
         keep=dict(gray=gray, gray_u8=gray_u8, he_u8=he_u8, I=I),
     )
+
+
+# ----------------------------------------------------------------------------- Stage 2
+def _hist01(a: np.ndarray, bins: int = 100) -> list:
+    return np.histogram(a, bins=bins, range=(0.0, 1.0))[0].tolist()
+
+
+def _rho_stats(rho: np.ndarray, p: dict) -> dict:
+    return dict(rho_min=float(rho.min()), rho_max=float(rho.max()), rho_mean=float(rho.mean()),
+                rho_median=float(np.median(rho)), rho_p90=float(np.percentile(rho, 90)),
+                rho_p99=float(np.percentile(rho, 99)),
+                frac_above_center=float(np.mean(rho > p["rho_center"])))
+
+
+def s2_activity(I: np.ndarray, p: dict) -> dict:
+    """F2.3-F2.6: Sobel 5x5 -> E_grad -> min-max -> GaussianBlur 5x5 = rho_L.
+
+    The same operations as methods_v2.estimate_density_sobel, kept apart so that every
+    intermediate map can be shown. Ablation A8 (density='variance') replaces the gradient
+    energy with the local variance (estimate_density_variance); A13/A7 transform rho_L
+    afterwards (transform_rho: 'cdf' rank normalisation, 'shuffle' spatial permutation).
+    """
+    ks, bk = int(p["sobel_ksize"]), int(p["density_blur"])
+    gx = gy = None
+    if p["density"] == "sobel":
+        # [F2.3] begin
+        gx = cv2.Sobel(I, cv2.CV_64F, 1, 0, ksize=ks)            # Eq. (3)
+        # [F2.3] end
+        # [F2.4] begin
+        gy = cv2.Sobel(I, cv2.CV_64F, 0, 1, ksize=ks)            # Eq. (4)
+        # [F2.4] end
+        # [F2.5] begin
+        energy = np.sqrt(gx ** 2 + gy ** 2)                      # Eq. (5)
+        # [F2.5] end
+        ref = m.estimate_density_sobel(I, ks, bk)
+        ref_name = "estimate_density_sobel"
+    else:                                                        # ablation A8
+        mean = cv2.boxFilter(I, cv2.CV_64F, (ks, ks))
+        mean_sq = cv2.boxFilter(I ** 2, cv2.CV_64F, (ks, ks))
+        energy = np.maximum(mean_sq - mean ** 2, 0)
+        ref = m.estimate_density_variance(I, ks, bk)
+        ref_name = "estimate_density_variance"
+    # [F2.6] begin
+    e_n = cv2.normalize(energy, None, 0, 1, cv2.NORM_MINMAX)     # minmax(E_grad)
+    rho_raw = cv2.GaussianBlur(e_n, (bk, bk), 0).astype(np.float64)   # Eq. (6)
+    # [F2.6] end
+    rho = m.transform_rho(rho_raw, p["rho_transform"])           # 'none' returns rho_raw
+    kx, ky = cv2.getDerivKernels(1, 0, ks, normalize=False, ktype=cv2.CV_64F)
+    checks = [compare(f"rho_L == methods_v2.{ref_name}(I_norm)", rho_raw, ref)]
+    if p["rho_transform"] != "none":
+        checks.append(compare(f"transform_rho(rho_L, {p['rho_transform']!r}) as in run_agwi",
+                              rho, m.transform_rho(ref, p["rho_transform"])))
+    blur_sigma = 0.3 * ((bk - 1) * 0.5 - 1) + 0.8                # OpenCV rule for sigma = 0
+    return dict(
+        arrays=dict(gx=gx, gy=gy, energy=energy, energy_n=e_n, rho_raw=rho_raw,
+                    rho=rho if p["rho_transform"] != "none" else None),
+        tables=dict(hist_rho=_hist01(rho), hist_rho_raw=_hist01(rho_raw),
+                    sobel_kx=kx.ravel().tolist(), sobel_ky=ky.ravel().tolist()),
+        stats=dict(density=p["density"], rho_transform=p["rho_transform"],
+                   energy_min=float(energy.min()), energy_max=float(energy.max()),
+                   blur_ksize=bk, blur_sigma=blur_sigma, sobel_ksize=ks,
+                   rho_center=p["rho_center"], **_rho_stats(rho, p)),
+        fidelity=checks,
+        keep=dict(gx=gx, gy=gy, energy=energy, energy_n=e_n, rho_raw=rho_raw, rho=rho),
+    )
+
+
+# ----------------------------------------------------------------------------- Stage 3
+def s3_adaptive(rho: np.ndarray, p: dict) -> dict:
+    """D2.1, F2.7-F2.9: logistic map of rho_L to f0, sigma_x = c / f0, sigma_y = sigma_x / gamma.
+
+    Computed by agwi.vec.adaptive_maps, which repeats the per-pixel arithmetic of
+    methods_v2._agwi_svc; checked against methods_v2.compute_f0_sigma_maps.
+    """
+    from . import vec
+    c = m.SIGMA_COEF[p["sigma_relation"]]
+    f0, sx, sy = vec.adaptive_maps(rho, p["k_steepness"], p["f_min"], p["f_max"], p["rho_center"],
+                                   p["aspect"], c, p["adapt_freq"], p["adapt_scale"],
+                                   p["f_static"], p["sigma_static"])
+    S = 1.0 / (1.0 + np.exp(-p["k_steepness"] * (rho - p["rho_center"])))
+    ref_f0, ref_sigma = m.compute_f0_sigma_maps(rho, agwi_params_of(p))
+    fmin, fmax = p["f_min"], p["f_max"]
+    band = 0.01 * (fmax - fmin)                                   # diagnose_adaptation.py
+    xs = np.linspace(0.0, 1.0, 201)
+    curve = fmin + (fmax - fmin) / (1.0 + np.exp(-p["k_steepness"] * (xs - p["rho_center"])))
+    med = float(np.median(rho))
+    lo, hi = (min(fmin, fmax), max(fmin, fmax))
+    return dict(
+        arrays=dict(S=S, f0=f0, sigma_x=sx, sigma_y=sy),
+        tables=dict(curve_rho=xs.tolist(), curve_f0=curve.tolist(), hist_rho=_hist01(rho),
+                    hist_f0=np.histogram(f0, bins=80, range=(lo, hi if hi > lo else lo + 1e-6))[0].tolist()),
+        stats=dict(c=c, f_min=fmin, f_max=fmax, k_s=p["k_steepness"], rho_c=p["rho_center"],
+                   gamma=p["aspect"], adapt_freq=p["adapt_freq"], adapt_scale=p["adapt_scale"],
+                   rho_median=med, z_at_median=float(p["k_steepness"] * (med - p["rho_center"])),
+                   f0_min=float(f0.min()), f0_max=float(f0.max()), f0_median=float(np.median(f0)),
+                   f0_p99=float(np.percentile(f0, 99)),
+                   frac_f0_at_fmin=float(np.mean(f0 < fmin + band)),
+                   frac_f0_above_mid=float(np.mean(f0 > 0.5 * (fmin + fmax))),
+                   sigma_min=float(sx.min()), sigma_max=float(sx.max()),
+                   sigma_bounds=[c / fmax, c / fmin]),
+        fidelity=[compare("f0 == methods_v2.compute_f0_sigma_maps(...)[0]", f0, ref_f0),
+                  compare("sigma_x == methods_v2.compute_f0_sigma_maps(...)[1]", sx, ref_sigma)],
+        keep=dict(S=S, f0=f0, sigma_x=sx, sigma_y=sy, c=c),
+    )
+
+
+def agwi_params_of(p: dict):
+    from .presets import agwi_params
+    return agwi_params(p)
