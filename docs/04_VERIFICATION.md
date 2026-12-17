@@ -75,7 +75,7 @@ Angka acuan dari `agwi.api.dispatch` native; browser harus sama (Pyodide = nativ
 | E2 | Ablasi (18 entri) dan grid (8 sel); entri berkonfigurasi sama dihitung sekali | ✓ |
 | E3 | Kurva PR dan tabel dari hitungan native; tombol verifikasi menghitung ulang di browser dan cocok | ✓ (`test_compare.py` di Pyodide, Langkah 6) |
 | E4 | Gabungan mengikuti dataset sampel: BSDS500 (4 citra, vs Tabel 5) atau UDED (3 citra, vs Tabel 6) | ✓ |
-| E5 | Kolom peringkat dan rasio vs naskah; ringkasan pasangan searah | ✓ (BSDS metode 13/15, ablasi 20/21, grid 16/28, UDED 13/15; jagung3 12/15) |
+| E5 | Kolom peringkat dan rasio vs naskah; ringkasan pasangan searah | ✓ (PC λ_min 6: BSDS metode 13/15, UDED 15/15, jagung3 13/15; ablasi 20/21, grid 16/28) |
 | E6 | Tabel naskah (4–8) sama dengan naskah, termasuk CI, p, Cliff δ, efek | ✓ (audit 17 Des) |
 
 ## F. Deploy
@@ -93,7 +93,7 @@ Angka acuan dari `agwi.api.dispatch` native; browser harus sama (Pyodide = nativ
 |---|---|---|
 | G1 | Teks yang menyebut "naskah" hanya memuat yang tertulis di naskah; angka turunan ditandai sebagai hitungan | ✓ (audit, 00 §5g) |
 | G2 | Algoritma 1 dan Tabel 2 sama dengan naskah | ✓ |
-| G3 | Reproduksi Tabel 5 pada 200 citra (`reproduce_table5.py`): Canny, Sobel, GWC, GWi, A-GWi = naskah (3 desimal; OIS Sobel 0.5036 vs 0.503); PC = naskah hanya dengan λ_min 6 | ✓ (16 Des, 116 menit) |
+| G3 | Reproduksi Tabel 5 pada 200 citra (`reproduce_table5.py`): keenam metode = naskah (3 desimal; OIS Sobel 0.5036 vs 0.503), dengan PC λ_min 6 yang dipakai aplikasi | ✓ (16 Des, 116 menit) |
 | G4 | Urutan metode pada sampel searah dengan naskah (E5) | ✓ sebagian besar; lihat keterbatasan |
 
 ## Masalah yang ditemukan saat verifikasi
@@ -110,7 +110,9 @@ Angka acuan dari `agwi.api.dispatch` native; browser harus sama (Pyodide = nativ
 - Angka satu citra atau 3–4 citra contoh tidak sama dengan Tabel 4–8; hanya urutan dan rasio
   yang dibandingkan. Pada grid Tabel 4 urutannya paling lemah (16/28): pada sampel semua sel
   bernilai 0.98–1.02 × A-GWi, sedangkan di naskah sel k_s = 5 jelas lebih rendah.
-- T5 (massa envelope 88 %/11 %) belum bisa direproduksi; aplikasi menampilkan hitungan ≈ 100 %/23 %.
-- T7: angka PC Tabel 5 memakai λ_min 6, bukan 3 seperti Tabel 3; menunggu keputusan penulis.
+- T5 (massa envelope 88 %/11 %) tidak terreproduksi; atas keputusan penulis aplikasi menampilkan
+  hitungannya sendiri (≈ 100 %/23 %) dan mengutip angka naskah di catatan.
+- T7: Tabel 3 naskah mencetak λ_min 3 untuk PC, tetapi angka Tabel 5 terbentuk dengan λ_min 6; atas
+  keputusan penulis aplikasi memakai 6 (λ_min 3 tetap ada sebagai baris pembanding).
 - Muat pertama ±12 dtk (Pyodide + paket), Stage 7 dan PC memuat scipy/scikit-image tambahan.
 - Upload JPEG bisa memberi piksel sedikit berbeda dari OpenCV native.

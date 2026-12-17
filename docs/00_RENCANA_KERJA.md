@@ -54,9 +54,9 @@ Dicek dengan `methods_v2.py` di Python native:
 | T2 | σ ∈ [0.416, 3.748] (turunan Pers. 8; teks naskah tidak menyebut rentangnya); c = 0.187391; argumen sigmoid di median 0.091 = −10.225 | ✓ cocok | tes nilai naskah |
 | T3 | **Numba tidak ada di Pyodide.** `methods_v2` tetap bisa di-import (ada fallback), tetapi loop per piksel murni Python: 40×40 piksel = 1.9 dtk native, jadi 481×321 ≈ 3 menit native, lebih lama di WebAssembly | masalah kinerja | perlu port numpy tervektor (lihat §3) |
 | T4 | Konvensi sumbu: di `_agwi_svc`, `x` = offset **baris** (θ = 0 → carrier vertikal), di GWi statis `x` = offset kolom. Maksimum 8 orientasi tetap sama (A-GWi tanpa adaptasi f = 0.25, σ = 2.24 vs GWi λ = 4: max\|Δ\| = 1.3e-15), tetapi peta per-θ dan label θ* berbeda θ → 90° − θ | catatan | label θ di UI mengikuti kode, ada catatan "naskah vs kode" |
-| T5 | Massa envelope "88 % di f_max, 11 % di f_min" (§3.3.2) **belum bisa saya reproduksi**: jumlah envelope dalam jendela 7×7 dibanding integral penuh memberi ≈ 23 % di f_min dan ≈ 100 % di f_max. Tidak ada skrip di repo yang menghitungnya | perlu konfirmasi | UI menampilkan nilai hitungan + catatan; perlu definisi yang dipakai penulis |
+| T5 | Massa envelope "88 % di f_max, 11 % di f_min" (§3.3.2) **belum bisa saya reproduksi**: jumlah envelope dalam jendela 7×7 dibanding integral penuh memberi ≈ 23 % di f_min dan ≈ 100 % di f_max. Tidak ada skrip di repo yang menghitungnya | **diputuskan (17 Des)**: dibiarkan seperti hasil aplikasi | UI menampilkan nilai hitungan + kutipan angka naskah |
 | T6 | **Canny**: Tabel 3 dan README menyebut gradient magnitude Gaussian σ = 1.4 (`run_canny_gm`), tetapi `run_experiment.py` memanggil `run_method("Canny")` → `run_canny_soft` (sapuan histeresis 25 level) | **terjawab (§5f)**: angka Tabel 5 (0.533/0.562/0.493) = `run_canny_gm` pada 200 citra; `run_canny_soft` memberi 0.430 | menentukan baseline Canny di halaman Perbandingan |
-| T7 | **Phase Congruency**: Tabel 3 min wavelength 3, kode `run_pc` default 6 | **terjawab (§5f)**: angka Tabel 5 = λ_min 6; λ_min 3 memberi ODS 0.509 | naskah perlu dikoreksi (Tabel 3 atau Tabel 5–7) |
+| T7 | **Phase Congruency**: Tabel 3 min wavelength 3, kode `run_pc` default 6 | **terjawab (§5f)**: angka Tabel 5 = λ_min 6; λ_min 3 memberi ODS 0.509 | **diputuskan (17 Des)**: aplikasi memakai λ_min 6; λ_min 3 jadi baris pembanding |
 | T8 | Median ρ_L: teks 0.091; `diagnose_adaptation.py` menulis 0.087 | catatan | UI hanya mengutip angka teks naskah (0.091) dan median citra ini |
 | T9 | Nomor persamaan di Algoritma 1 bergeser satu dari teks (mis. baris 5 σ_x merujuk Pers. 7, di teks Pers. 8) | catatan | UI memakai nomor di teks |
 | T10 | Protokol Paper 2 berbeda dari Paper 1: KDTree + greedy per anotator, peta disimpan `(norm*255).astype(uint8)` (dipotong, bukan dibulatkan), praproses `cv2.equalizeHist` (Paper 1: PIL), GWi/GWC k = 7, λ = 4, BORDER_REFLECT, tanpa ODPS | catatan | `lga/evaluate_v2.py` dipakai untuk Stage 7, bukan `rev/evaluate.py` |
@@ -229,7 +229,7 @@ Catatan teknis: di Pyodide (wasm32) `np.repeat` menolak jumlah ulangan int64; `e
 
 | Bagian | Isi |
 |---|---|
-| `agwi/compare.py` | 34 entri: 6 metode Tabel 5 (+ `canny_soft` dan PC λ_min 6 sebagai pembanding T6/T7), 7 varian Tabel 8 + 11 varian lain `run_ablation.py`, 8 sel grid Tabel 4. Peta = `save_magnitude_png` (min-max, dipotong ke uint8). Entri berkonfigurasi sama dihitung sekali (A0 = GWi, A1 = A-GWi = grid 0.05/25, A5 k_s 5 = grid 0.05/5) |
+| `agwi/compare.py` | 34 entri: 6 metode Tabel 5 (+ `canny_soft` dan PC sebagai pembanding T6/T7; sejak D2 17 Des: `pc` = λ_min 6, `pc3` = λ_min 3), 7 varian Tabel 8 + 11 varian lain `run_ablation.py`, 8 sel grid Tabel 4. Peta = `save_magnitude_png` (min-max, dipotong ke uint8). Entri berkonfigurasi sama dihitung sekali (A0 = GWi, A1 = A-GWi = grid 0.05/25, A5 k_s 5 = grid 0.05/5) |
 | Op API | `compare_maps` (peta 8-bit + cek SHA-256 terhadap peta native), `compare_curves` (tersimpan, gabungan BSDS, atau live bertahap), `compare_eval` (TP/FP/FN pada t), `compare_verify` (hitung ulang 99 threshold dan bandingkan dengan native) |
 | `tools/precompute_compare.py` | Hitungan 99 threshold semua entri untuk sampel ber-GT; A-GWi dari `methods_v2.run_agwi` **dengan Numba** (rujukan), sehingga badge di browser membandingkan `agwi.vec` Pyodide dengan loop asli |
 | Halaman | Kelompok Metode / Ablasi / Grid; cakupan citra ini atau gabungan BSDS; peta, kurva PR, detail TP/FP/FN, tabel simulasi, tabel naskah (Tabel 5–7, 8, 4 disalin), F per citra |
@@ -252,7 +252,7 @@ Catatan teknis: di Pyodide (wasm32) `np.repeat` menolak jumlah ulangan int64; `e
 | GWi | 0.4171 / 0.4713 / 0.3197 | 0.417 / 0.471 / 0.320 | ✓ |
 | A-GWi | 0.5342 / 0.5659 / 0.4855 | 0.534 / 0.566 / 0.485 | ✓ |
 
-Kesimpulan T6/T7: (T6) Canny Tabel 5 = `run_canny_gm`, sesuai D2. (T7) Angka PC Tabel 5 dihitung dengan λ_min 6, bukan 3 seperti tertulis di Tabel 3. Aplikasi tetap memakai λ_min 3 sesuai D2 dan menampilkan λ_min 6 sebagai baris pembanding; yang perlu dikoreksi adalah naskah (Tabel 3 → 6) atau angka Tabel 5–7, menunggu keputusan penulis. Preprocessing dari RGB hasil decode = `methods_v2.preprocess(path)` untuk semua 200 citra.
+Kesimpulan T6/T7: (T6) Canny Tabel 5 = `run_canny_gm`, sesuai D2. (T7) Angka PC Tabel 5 dihitung dengan λ_min 6, bukan 3 seperti tertulis di Tabel 3. Keputusan penulis (17 Des): aplikasi memakai λ_min 6 dan menampilkan λ_min 3 sebagai baris pembanding. Preprocessing dari RGB hasil decode = `methods_v2.preprocess(path)` untuk semua 200 citra.
 
 ## 6. Keputusan
 
@@ -262,12 +262,13 @@ Diputuskan 16 Des 2026:
 |---|---|
 | D1 | Aplikasi terpisah khusus Paper 2. Repo GitHub: `kukuhyudhistiro/simulasi_agwi_pipeline` (sudah dibuat, kosong); folder lokal tetap `simulasi_pipeline_agwi`. |
 | D2 (T6) | Canny = **`run_canny_gm`** (Gaussian σ = 1.4, Sobel 3), sesuai Tabel 3. Catatan di UI: runner publik `run_experiment.py` memanggil `run_canny_soft`. |
-| D2 (T7) | Phase Congruency **min wavelength = 3**, sesuai Tabel 3; `run_pc(..., min_wavelength=3)` dipanggil eksplisit. Catatan di UI: default `run_pc` = 6. |
+| D2 (T7) | ~~min wavelength = 3 sesuai Tabel 3~~ → **min wavelength = 6** (keputusan penulis 17 Des, setelah reproduksi Tabel 5 §5f): konfigurasi yang menghasilkan angka Tabel 5. Entri `pc` = λ_min 6, `pc3` = λ_min 3 (pembanding). |
+| D5 (T5) | Massa envelope dibiarkan seperti hasil aplikasi (≈ 100 %/23 %); angka naskah 88 %/11 % dikutip di catatan (keputusan penulis 17 Des). |
 | D4 | Semua sampel disetujui: BSDS 128035 dan 35049 (unduh `BSR_bsds500.tgz`), 3 citra UDED (unduh, cek lisensi), jagung UV/NONUV, citra sintetis. |
 
 | D3 | Sama dengan proyek GWi-ODPS: **Pyodide + port numpy** di browser (default, statis di Vercel), FastAPI opsional (boleh memakai numba). Ukuran awal native (16 Des): numpy tervektor 0.74 dtk untuk 481×321, vs numba 604 ms di Tabel 12; selisih terhadap `_agwi_svc` verbatim pada potongan 30×30 = 6.7e-16. |
 
-Masih terbuka: T5 (definisi massa envelope 88 %/11 %), login GitHub untuk push.
+Tidak ada keputusan yang masih terbuka.
 
 ### Pertanyaan awal
 

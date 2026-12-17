@@ -60,7 +60,7 @@ bukan label statis. UI Bahasa Indonesia (default) dengan tombol EN, tema terang/
   demi tap; jumlahnya dicek sama dengan R_θ.
 - **Halaman Perbandingan & Ablasi**:
   - 6 metode Tabel 5 (Canny `run_canny_gm`, Sobel, PC, GWC, GWi, A-GWi) dan dua pembanding
-    (`run_canny_soft`, PC λ_min 6);
+    (`run_canny_soft`, PC λ_min 3 seperti tertulis di Tabel 3);
   - 18 varian ablasi `run_ablation.py` (7 di Tabel 8) dan 8 sel grid Tabel 4;
   - peta tepi tiap entri (dicek SHA-256 terhadap peta native), kurva PR, detail TP/FP/FN pada
     threshold yang dipilih, F per citra;
@@ -85,16 +85,16 @@ Kodenya sendiri memberi angka naskah bila dijalankan pada dataset penuh.
 |---|---|---|
 | Canny | 0.5330 / 0.5619 / 0.4925 | 0.533 / 0.562 / 0.493 |
 | Sobel | 0.4636 / 0.5036 / 0.4056 | 0.464 / 0.503 / 0.406 |
-| PC λ_min 3 (Tabel 3) | 0.5087 / 0.5227 / 0.4503 | 0.524 / 0.542 / 0.417 |
-| PC λ_min 6 (default `run_pc`) | 0.5242 / 0.5422 / 0.4169 | |
+| PC λ_min 6 (dipakai aplikasi) | 0.5242 / 0.5422 / 0.4169 | 0.524 / 0.542 / 0.417 |
+| PC λ_min 3 (tertulis di Tabel 3, pembanding) | 0.5087 / 0.5227 / 0.4503 | |
 | GWC | 0.3966 / 0.4650 / 0.2768 | 0.397 / 0.465 / 0.277 |
 | GWi | 0.4171 / 0.4713 / 0.3197 | 0.417 / 0.471 / 0.320 |
 | A-GWi | 0.5342 / 0.5659 / 0.4855 | 0.534 / 0.566 / 0.485 |
 
-Kecuali PC, semuanya sama dengan naskah setelah dibulatkan ke 3 desimal; satu-satunya selisih
-adalah OIS Sobel (0.5036 vs 0.503).
-Angka PC di Tabel 5 terbentuk dengan λ_min 6 (default `run_pc`), bukan 3 seperti di Tabel 3.
-Aplikasi memakai λ_min 3 sesuai Tabel 3 dan menampilkan λ_min 6 sebagai pembanding. Perbedaan
+Keenam metode sama dengan naskah setelah dibulatkan ke 3 desimal; satu-satunya selisih adalah OIS
+Sobel (0.5036 vs 0.503).
+Angka PC di Tabel 5 terbentuk dengan λ_min 6 (default `run_pc`), sedangkan Tabel 3 mencetak 3.
+Atas keputusan penulis, aplikasi memakai λ_min 6 dan menampilkan λ_min 3 sebagai pembanding. Perbedaan
 naskah vs kode lainnya: [docs/01_PIPELINE_FORMULAS.md](docs/01_PIPELINE_FORMULAS.md#naskah-vs-kode).
 
 ## Arsitektur

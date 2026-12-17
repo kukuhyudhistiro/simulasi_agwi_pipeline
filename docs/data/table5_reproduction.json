@@ -1,5 +1,5 @@
 {
- "note": "Table 5 reproduced with the reference code path (tools/reproduce_table5.py). Counts per image are not stored; only the aggregate.",
+ "note": "Table 5 reproduced with the reference code path (tools/reproduce_table5.py). Counts per image are not stored; only the aggregate. Entry ids follow agwi.compare: pc = PC min_wavelength 6 (Table 5 numbers), pc3 = PC min_wavelength 3 (as printed in Table 3).",
  "n_images": 200,
  "entries": {
   "canny": {
@@ -23,19 +23,21 @@
    "ap": 0.40556956534820116,
    "n_images": 200
   },
-  "pc": {
+  "pc3": {
    "ods": 0.508690234667649,
    "ods_t": 0.24000000000000002,
    "ois": 0.5227127471987971,
    "ap": 0.45031975039123556,
-   "n_images": 200
+   "n_images": 200,
+   "min_wavelength": 3
   },
-  "pc6": {
+  "pc": {
    "ods": 0.5241604779818275,
    "ods_t": 0.15000000000000002,
    "ois": 0.5422043911651342,
    "ap": 0.4169235060526713,
-   "n_images": 200
+   "n_images": 200,
+   "min_wavelength": 6
   },
   "gwc": {
    "ods": 0.3966389560151884,

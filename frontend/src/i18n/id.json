@@ -243,7 +243,7 @@
     "group_method": "Metode (Tabel 5–7)",
     "group_ablation": "Ablasi (Tabel 8)",
     "group_grid": "Grid parameter (Tabel 4)",
-    "group_note_method": "Enam metode Tabel 3 dengan preprocessing, border, thinning, dan sapuan threshold yang sama. Canny = run_canny_gm dan PC λ_min = 3 seperti Tabel 3. Baris bertanda * adalah varian yang dipanggil kode publik (run_canny_soft; run_pc default λ_min 6). Reproduksi 200 citra test BSDS500: Canny GM, Sobel, GWC, GWi, dan A-GWi sama dengan Tabel 5 sampai 3 desimal (kecuali OIS Sobel 0.5036 vs 0.503); angka PC di Tabel 5 (0.524/0.542/0.417) berasal dari λ_min 6 (0.524/0.542/0.417), sedangkan λ_min 3 memberi 0.509/0.523/0.450.",
+    "group_note_method": "Enam metode Tabel 3 dengan preprocessing, border, thinning, dan sapuan threshold yang sama. Canny = run_canny_gm seperti Tabel 3. PC memakai λ_min 6 (default run_pc), konfigurasi yang menghasilkan angka Tabel 5; Tabel 3 naskah mencetak 3. Baris bertanda * adalah pembanding: run_canny_soft (dipanggil runner publik) dan PC λ_min 3 seperti tertulis di Tabel 3. Reproduksi 200 citra test BSDS500: Canny GM, Sobel, PC λ_min 6, GWC, GWi, dan A-GWi sama dengan Tabel 5 sampai 3 desimal (kecuali OIS Sobel 0.5036 vs 0.503); PC λ_min 3 memberi 0.509/0.523/0.450.",
     "group_note_ablation": "Varian Tabel 8. Temuan §5.3: dengan Tabel 2, 92.8 % piksel mendapat f₀ dalam 1 % dari batas bawah, dan kernel statis di f_min mencapai ODS 0.535 vs 0.534 untuk A-GWi penuh (tidak signifikan). Baris bertanda * adalah varian lain dari run_ablation.py, tidak ada di Tabel 8.",
     "group_note_grid": "Grid verifikasi parameter Tabel 4 (f_min × k_s). Naskah menghitungnya pada split validasi BSDS500 (100 citra); di sini pada citra terpilih.",
     "scope": "Cakupan",

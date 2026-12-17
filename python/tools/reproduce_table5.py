@@ -28,7 +28,7 @@ OUT = HERE.parents[2] / "docs" / "data" / "table5_reproduction.json"
 
 PAPER = {"canny": (0.533, 0.562, 0.493), "sobel": (0.464, 0.503, 0.406), "pc": (0.524, 0.542, 0.417),
          "gwc": (0.397, 0.465, 0.277), "gwi": (0.417, 0.471, 0.320), "agwi": (0.534, 0.566, 0.485)}
-DEFAULT = ["canny", "canny_soft", "sobel", "pc", "pc6", "gwc", "gwi", "agwi"]
+DEFAULT = ["canny", "canny_soft", "sobel", "pc", "pc3", "gwc", "gwi", "agwi"]
 
 
 def _task(args):

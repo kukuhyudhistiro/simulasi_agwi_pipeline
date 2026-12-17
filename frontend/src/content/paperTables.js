@@ -69,12 +69,12 @@ const L = (id, en, did, den) => ({ label: { id, en }, info: { id: did, en: den }
 export const ENTRY_INFO = {
   canny: L('Canny (GM, σ 1.4)', 'Canny (GM, σ 1.4)', 'run_canny_gm: Gaussian σ = 1.4 lalu magnitudo Sobel 3×3, kontinu (Tabel 3).', 'run_canny_gm: Gaussian σ = 1.4, then 3×3 Sobel magnitude, continuous (Table 3).'),
   sobel: L('Sobel 3×3', 'Sobel 3×3', 'run_sobel: magnitudo L2 Sobel 3×3.', 'run_sobel: L2 magnitude of the 3×3 Sobel.'),
-  pc: L('Phase Congruency', 'Phase Congruency', 'run_pc: 4 skala, 6 orientasi, λ_min 3, mult 2.1, σ_onf 0.55, k 2 (Tabel 3).', 'run_pc: 4 scales, 6 orientations, λ_min 3, mult 2.1, σ_onf 0.55, k 2 (Table 3).'),
+  pc: L('Phase Congruency', 'Phase Congruency', 'run_pc: 4 skala, 6 orientasi, λ_min 6 (default kode; angka Tabel 5 terbentuk dengan nilai ini, Tabel 3 mencetak 3), mult 2.1, σ_onf 0.55, k 2.', 'run_pc: 4 scales, 6 orientations, λ_min 6 (code default; the Table 5 numbers come from this value, Table 3 prints 3), mult 2.1, σ_onf 0.55, k 2.'),
   gwc: L('GWC', 'GWC', 'run_gwc: Gabor kompleks k 7, λ 4, γ 0.5, 8 orientasi, energi real+imajiner, BORDER_REFLECT.', 'run_gwc: complex Gabor k 7, λ 4, γ 0.5, 8 orientations, real+imaginary energy, BORDER_REFLECT.'),
   gwi: L('GWi', 'GWi', 'run_gwi: Gabor imajiner statis k 7, λ 4 (f 0.25), |respons| maks 8 orientasi.', 'run_gwi: static imaginary Gabor k 7, λ 4 (f 0.25), max |response| over 8 orientations.'),
   agwi: L('A-GWi', 'A-GWi', 'Metode usulan, parameter Tabel 2 (Stage 1–6 halaman Pipeline).', 'Proposed method, Table 2 parameters (Stages 1–6 of the Pipeline page).'),
   canny_soft: L('Canny sapuan histeresis', 'Canny hysteresis sweep', 'run_canny_soft: 25 pasang ambang cv2.Canny dirata-rata. Ini yang dipanggil run_experiment.py untuk "Canny"; Tabel 5 memakai run_canny_gm.', 'run_canny_soft: 25 cv2.Canny threshold pairs averaged. This is what run_experiment.py calls for "Canny"; Table 5 uses run_canny_gm.'),
-  pc6: L('PC, λ_min 6', 'PC, λ_min 6', 'run_pc dengan default kode min_wavelength = 6 (Tabel 3: 3).', 'run_pc with the code default min_wavelength = 6 (Table 3: 3).'),
+  pc3: L('PC, λ_min 3', 'PC, λ_min 3', 'run_pc dengan min_wavelength = 3 seperti tertulis di Tabel 3 (tidak menghasilkan angka Tabel 5).', 'run_pc with min_wavelength = 3 as printed in Table 3 (does not give the Table 5 numbers).'),
   A0_GWi_static: L('GWi statis, λ 4', 'Static GWi, λ 4', 'Tanpa adaptasi, frekuensi tinggi (= GWi).', 'No adaptation, high frequency (= GWi).'),
   A13_cdf: L('ρ_L dinormalisasi rank', 'Rank-normalised activity', 'ρ_L diganti CDF-nya, sehingga sigmoid bekerja di seluruh rentang.', 'ρ_L replaced by its CDF, so the sigmoid acts across its full range.'),
   A9_rho_edgemap: L('ρ_L sebagai peta tepi', 'Activity as edge map', 'ρ_L sendiri dievaluasi sebagai peta tepi (run_rho_as_edgemap).', 'ρ_L itself evaluated as the edge map (run_rho_as_edgemap).'),
@@ -106,7 +106,7 @@ for (const fm of ['003', '005', '008', '012']) {
 // hue and differ by line style.
 export const SERIES = {
   agwi: { slot: 1 }, gwi: { slot: 2 }, gwc: { slot: 3 }, canny: { slot: 4 }, pc: { slot: 5 }, sobel: { slot: 7 },
-  canny_soft: { slot: 4, dash: '6 4' }, pc6: { slot: 5, dash: '6 4' },
+  canny_soft: { slot: 4, dash: '6 4' }, pc3: { slot: 5, dash: '6 4' },
   A1_AGWi_full: { slot: 1 }, A0_GWi_static: { slot: 2 }, A13_cdf: { slot: 6 }, A9_rho_edgemap: { slot: 7 },
   A7_rho_shuffle: { slot: 5 }, A12_static_fmin: { slot: 4 }, A8_rho_variance: { slot: 3 },
   A2_freq_only: { slot: 0, dash: '6 4' }, A3_scale_only: { slot: 0, dash: '2 3' }, A4_noHE: { slot: 6, dash: '6 4' },

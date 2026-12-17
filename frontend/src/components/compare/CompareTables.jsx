@@ -14,7 +14,7 @@ export function Swatch({ id }) {
 }
 
 // Manuscript ODS of an entry: Table 5 or 6 (method, by dataset), Table 8 (ablation) or
-// Table 4 (grid). Extra variants (canny_soft, pc6, other run_ablation.py rows) have none.
+// Table 4 (grid). Extra variants (canny_soft, pc3, other run_ablation.py rows) have none.
 export function paperOds(group, m, ds) {
   if (!m.table) return undefined
   if (group === 'method') return TABLE56[ds]?.[m.table]?.ods[0]

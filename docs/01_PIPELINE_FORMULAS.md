@@ -65,9 +65,9 @@ Ditampilkan di aplikasi sebagai catatan, bukan disembunyikan. Rincian dan buktin
 | T1 | Norma L2 kernel (§3.5) | 3.010 di f_min, 0.030 di f_max | cocok pada θ = 0° dan 90°; pada 22.5°/45° di f_max 0.48/0.30 | catatan Pers. (10), Stage 4 |
 | T2 | c dan argumen sigmoid di median (§3.3) | c = 0.1874; median ρ_L 0.091 → argumen −10.2 | c = 0.187391; −10.225 | trace Stage 3 |
 | T4 | Sumbu kernel | m, n indeks jendela | di `_agwi_svc` m = offset baris (θ = 0 → carrier vertikal); GWi statis `run_gwi` memakai x = kolom. Maksimum 8 orientasi tetap sama | catatan rotasi Stage 4 |
-| T5 | Massa envelope di jendela 7×7 (§3.3.2) | 88 % di f_max, 11 % di f_min | ≈ 100 % dan ≈ 23 % (jumlah envelope di jendela ÷ integral penuh); definisi penulis tidak ada di repo | nilai hitungan + catatan |
+| T5 | Massa envelope di jendela 7×7 (§3.3.2) | 88 % di f_max, 11 % di f_min | ≈ 100 % dan ≈ 23 % (jumlah envelope di jendela ÷ integral penuh); definisi penulis tidak ada di repo | keputusan penulis: aplikasi menampilkan hitungannya sendiri, angka naskah dikutip di catatan |
 | T6 | Canny (Tabel 3) | gradient magnitude Gaussian σ = 1.4 | `run_canny_gm` memberi angka Tabel 5 pada 200 citra | baseline = `run_canny_gm`; `run_canny_soft` sebagai pembanding |
-| T7 | Phase congruency (Tabel 3) | min wavelength 3 | angka Tabel 5 terbentuk dengan λ_min 6 (default `run_pc`) | λ_min 3 sesuai Tabel 3; λ_min 6 sebagai pembanding |
+| T7 | Phase congruency (Tabel 3) | min wavelength 3 | angka Tabel 5 terbentuk dengan λ_min 6 (default `run_pc`) | keputusan penulis: λ_min 6; λ_min 3 sebagai pembanding |
 | T9 | Algoritma 1 | label "Eq. (n)" tercetak satu baris di bawah baris yang dimaksud | – | catatan di bawah Algoritma 1 |
 | T10 | Peta yang dievaluasi | tidak disebut | PNG 8-bit, `(norm·255).astype(uint8)` (dipotong) lalu /255 | frame "PNG 8-bit" Stage 7, ditandai langkah kode |
 
@@ -78,5 +78,5 @@ gabungan 3–4 citra contoh**. Angkanya tidak sama dengan Tabel 4–8 naskah (20
 BSDS500, 100 citra validasi, 30 citra UDED). Yang dibandingkan adalah **urutan dan rasio**:
 kolom peringkat dan rasio terhadap A-GWi menunjukkan berapa pasangan metode yang urutannya
 searah dengan naskah. Reproduksi penuh Tabel 5 pada 200 citra (`python/tools/reproduce_table5.py`)
-memberi angka naskah (dibulatkan 3 desimal) untuk kelima metode yang konfigurasinya sesuai Tabel 3;
-satu-satunya selisih adalah OIS Sobel 0.5036 vs 0.503 (PC: lihat T7).
+memberi angka naskah (dibulatkan 3 desimal) untuk keenam metode, dengan PC λ_min 6 (T7);
+satu-satunya selisih adalah OIS Sobel 0.5036 vs 0.503.

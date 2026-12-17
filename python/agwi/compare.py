@@ -15,10 +15,11 @@ Every edge map is produced as the reference runners produce it:
 
 Entries follow the manuscript:
 
-    group "method"    Table 3 / Tables 5-6, in their row order. Canny = run_canny_gm and
-                      PC minimum wavelength 3 as Table 3 states (decision D2); the variants
-                      the public runner calls (run_canny_soft, run_pc default 6) are kept
-                      as extra rows so the difference can be seen.
+    group "method"    Table 3 / Tables 5-6, in their row order. Canny = run_canny_gm (decision D2).
+                      PC minimum wavelength 6, the run_pc default that produced the Table 5
+                      numbers (author's decision, 17 Dec 2026; Table 3 prints 3). Extra rows
+                      keep run_canny_soft (what the public runner calls) and PC with the
+                      wavelength 3 printed in Table 3, so the differences can be seen.
     group "ablation"  Table 8 in its row order, then the other variants of run_ablation.py
     group "grid"      Table 4 (f_min x k_s); the manuscript computed it on the validation
                       split, the app on the chosen image
@@ -55,12 +56,12 @@ ENTRIES = [
     # Table 3 / Tables 5-6, row order of the manuscript
     _e("canny", "Canny (GM, σ = 1.4)", "method", "canny_gm", table="canny"),
     _e("sobel", "Sobel 3×3", "method", "sobel", table="sobel"),
-    _e("pc", "Phase Congruency (λ_min 3)", "method", "pc", min_wavelength=3, table="pc"),
+    _e("pc", "Phase Congruency (λ_min 6)", "method", "pc", min_wavelength=6, table="pc"),
     _e("gwc", "GWC (k 7, λ 4)", "method", "gwc", table="gwc"),
     _e("gwi", "GWi (k 7, λ 4)", "method", "gwi", table="gwi"),
     _e("agwi", "A-GWi (Tabel 2)", "method", "agwi", preset="table2", table="agwi"),
     _e("canny_soft", "Canny sapuan histeresis (runner)", "method", "canny_soft", extra=True),
-    _e("pc6", "Phase Congruency (λ_min 6, default kode)", "method", "pc", min_wavelength=6, extra=True),
+    _e("pc3", "Phase Congruency (λ_min 3, tertulis di Tabel 3)", "method", "pc", min_wavelength=3, extra=True),
     # Table 8, row order of the manuscript
     _e("A0_GWi_static", "GWi statis, λ 4", "ablation", "gwi", table="A0_GWi_static"),
     _e("A13_cdf", "ρ_L dinormalisasi rank (CDF)", "ablation", "agwi", preset="A13_cdf", table="A13_cdf"),
