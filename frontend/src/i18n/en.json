@@ -2,9 +2,8 @@
   "app": {
     "subtitle": "Animated simulation of the Adaptive Imaginary Gabor Wavelet pipeline (JESA 59(9), 2026)",
     "language": "Language",
-    "theme": "Theme",
-    "theme_light": "Light",
-    "theme_dark": "Dark"
+    "to_light": "Switch to the light theme",
+    "to_dark": "Switch to the dark theme"
   },
   "nav": {
     "pipeline": "Pipeline",

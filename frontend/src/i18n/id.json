@@ -2,9 +2,8 @@
   "app": {
     "subtitle": "Simulasi animatif pipeline Adaptive Imaginary Gabor Wavelet (JESA 59(9), 2026)",
     "language": "Bahasa",
-    "theme": "Tema",
-    "theme_light": "Terang",
-    "theme_dark": "Gelap"
+    "to_light": "Ganti ke tema terang",
+    "to_dark": "Ganti ke tema gelap"
   },
   "nav": {
     "pipeline": "Pipeline",

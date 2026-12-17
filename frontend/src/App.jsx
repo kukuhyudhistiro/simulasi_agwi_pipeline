@@ -7,6 +7,7 @@ import ComparePage from './pages/ComparePage.jsx'
 import ErrorBoundary from './components/ErrorBoundary.jsx'
 import StatusBar from './components/StatusBar.jsx'
 import { useTheme } from './theme/ThemeContext.jsx'
+import ThemeToggle from './components/ThemeToggle.jsx'
 
 export default function App() {
   const { t, lang, setLang } = useI18n()
@@ -28,13 +29,7 @@ export default function App() {
             </button>
           ))}
         </nav>
-        <div className="lang theme" role="group" aria-label={t('app.theme')}>
-          {['light', 'dark'].map((m) => (
-            <button key={m} className={theme === m ? 'active' : ''} aria-pressed={theme === m} onClick={() => setTheme(m)}>
-              {m === 'light' ? '☀︎' : '☾'} {t(`app.theme_${m}`)}
-            </button>
-          ))}
-        </div>
+        <ThemeToggle theme={theme} setTheme={setTheme} t={t} />
         <div className="lang" role="group" aria-label={t('app.language')}>
           {['id', 'en'].map((l) => (
             <button key={l} className={lang === l ? 'active' : ''} onClick={() => setLang(l)}>
