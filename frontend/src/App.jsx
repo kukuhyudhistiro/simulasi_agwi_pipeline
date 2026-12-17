@@ -5,6 +5,7 @@ import { usePipeline } from './hooks/usePipeline.js'
 import AboutPage from './pages/AboutPage.jsx'
 import ComparePage from './pages/ComparePage.jsx'
 import ErrorBoundary from './components/ErrorBoundary.jsx'
+import StatusBar from './components/StatusBar.jsx'
 import { useTheme } from './theme/ThemeContext.jsx'
 
 export default function App() {
@@ -43,6 +44,7 @@ export default function App() {
         </div>
       </header>
       <main><ErrorBoundary name={page} resetKey={page}>{page === 'pipeline' ? <PipelinePage pl={pl} /> : page === 'compare' ? <ComparePage pl={pl} /> : <AboutPage />}</ErrorBoundary></main>
+      <StatusBar pl={pl} />
     </div>
   )
 }

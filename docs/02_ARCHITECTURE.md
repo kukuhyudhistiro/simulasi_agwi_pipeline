@@ -145,6 +145,20 @@ worker (kunci: citra, stage, parameter yang memengaruhi stage itu); animasi hany
 Kurva PR Stage 7 dan kurva halaman Perbandingan dihitung bertahap dengan prioritas rendah, jadi
 tidak menahan permintaan yang menggambar stage.
 
+## Status bar
+
+`components/StatusBar.jsx` tampil tetap di bawah jendela pada semua halaman:
+
+| Kolom | Sumber |
+|---|---|
+| Status (titik warna + teks) | `engine.onStatus` (tahap muat worker: runtime → paket → kode → siap; SciPy dkk. saat dibutuhkan), lalu `engine.onInfo` (`engine/activity.js`): operasi yang sedang dihitung (permintaan normal tertua, urutan worker), jumlah antre, durasi operasi terakhir; galat pipeline |
+| Latar belakang | jumlah permintaan prioritas rendah (kurva PR bertahap) |
+| Library | pesan `libs` dari worker: paket yang sudah dimuat dan yang sedang dimuat |
+| Engine | versi Pyodide (`package.json`) dan Python, numpy, OpenCV, Pillow dari op `meta` (tooltip) |
+| Build | `__APP_VERSION__` (package.json), `__BUILD_COMMIT__` (`VERCEL_GIT_COMMIT_SHA` atau `git rev-parse`), `__BUILD_TIME__`, disuntik `vite.config.js` |
+
+Di layar < 1100 px kolom library disembunyikan, < 700 px kolom engine juga.
+
 ## Batasan ukuran
 
 Citra upload yang sisi panjangnya > 640 px diperkecil, dan UI memberi tanda "diperkecil untuk

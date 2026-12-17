@@ -1,3 +1,5 @@
+import { createActivity } from './activity.js'
+
 // Optional engine: FastAPI backend (backend/main.py), same ops and result shape.
 // Arrays arrive base64-encoded and are decoded to typed arrays here.
 const ROUTE = { meta: ['GET', '/api/meta'], trace_pixel: ['POST', '/api/trace/pixel'] }
@@ -12,22 +14,28 @@ function decode(a) {
 }
 
 export function createHttpEngine(base) {
+  const activity = createActivity({ libs: ['FastAPI'] })
+  async function request(op, payload) {
+    const [method, path] = ROUTE[op] ?? ['POST', `/api/agwi/${op}`]
+    const res = await fetch(base + path, {
+      method,
+      headers: { 'Content-Type': 'application/json' },
+      body: method === 'POST' ? JSON.stringify(payload ?? {}) : undefined,
+    })
+    const body = await res.json()
+    if (!res.ok) throw Object.assign(new Error(body.detail?.message ?? res.statusText), body.detail)
+    if (body.arrays) for (const k of Object.keys(body.arrays)) body.arrays[k] = decode(body.arrays[k])
+    return body
+  }
   return {
     kind: 'http',
-    async run(op, payload) {
-      const [method, path] = ROUTE[op] ?? ['POST', `/api/agwi/${op}`]
-      const res = await fetch(base + path, {
-        method,
-        headers: { 'Content-Type': 'application/json' },
-        body: method === 'POST' ? JSON.stringify(payload ?? {}) : undefined,
-      })
-      const body = await res.json()
-      if (!res.ok) throw Object.assign(new Error(body.detail?.message ?? res.statusText), body.detail)
-      if (body.arrays) for (const k of Object.keys(body.arrays)) body.arrays[k] = decode(body.arrays[k])
-      return body
+    base,
+    run(op, payload, { priority = 'normal' } = {}) {
+      return activity.track(op, priority, request(op, payload))
     },
     prefetch() {},
     onStatus(fn) { fn({ phase: 'ready' }); return () => {} },
+    onInfo: activity.onInfo,
     dispose() {},
   }
 }

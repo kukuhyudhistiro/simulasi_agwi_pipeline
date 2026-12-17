@@ -12,13 +12,6 @@ import TracePanel from '../components/panels/TracePanel.jsx'
 import InfoPanel from '../components/panels/InfoPanel.jsx'
 import ErrorBoundary from '../components/ErrorBoundary.jsx'
 
-function StatusBar({ status, error, busy }) {
-  const { t } = useI18n()
-  if (status.phase === 'error') return <div className="status bad">{t('status.error')}: {status.message}</div>
-  if (status.phase !== 'ready') return <div className="status">{t(`status.${status.phase}`)}…</div>
-  if (error) return <div className="status bad">{error}</div>
-  return busy ? <div className="status quiet">{t('visual.computing')}</div> : null
-}
 
 export default function PipelinePage({ pl }) {
   const { t } = useI18n()
@@ -67,7 +60,6 @@ export default function PipelinePage({ pl }) {
         <div className="side-note muted small">{t('side.note')}</div>
       </aside>
       <div className="content">
-        <StatusBar status={pl.status} error={pl.error} busy={pl.busy} />
         <div className="controls">
           <ImageSource spec={pl.imageSpec} setSpec={pl.setImageSpec} image={pl.image} samples={pl.meta?.samples} />
           <ParamBar params={pl.params} setParams={pl.setParams} resolved={resolved ?? pl.get('preprocess')?.params_resolved} presets={pl.meta?.presets} />

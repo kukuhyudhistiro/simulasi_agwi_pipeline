@@ -68,6 +68,10 @@ bukan label statis. UI Bahasa Indonesia (default) dengan tombol EN, tema terang/
     Tabel 6);
   - tabel naskah (Tabel 4–8) di sebelah tabel simulasi, dengan kolom peringkat dan rasio terhadap
     A-GWi.
+- **Status bar** di bawah jendela (seperti aplikasi desktop): tahap muat Pyodide dan paket, library
+  yang sudah dimuat (SciPy dkk. dimuat saat Stage 7/Perbandingan dibuka), operasi yang sedang
+  dihitung dan antreannya, tugas latar belakang (kurva PR), durasi operasi terakhir, versi Pyodide dan
+  Python, serta versi aplikasi · commit · tanggal build.
 - **Citra input**: 12 sampel bawaan (BSDS500, UDED, jagung), 6 jenis citra sintetis (termasuk
   tekstur padat vs bidang rata), atau upload PNG/JPEG + GT.
 

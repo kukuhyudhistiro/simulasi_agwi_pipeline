@@ -303,5 +303,28 @@
     "rank_summary": "Urutan ODS: {c} dari {n} pasangan entri searah dengan naskah ({src}).",
     "rank_note": "Angka mutlak tidak sama dengan naskah karena citranya berbeda (beberapa citra contoh vs seluruh dataset). Yang dibandingkan adalah urutan dan rasionya. Dengan hanya beberapa citra, entri yang ODS-nya berdekatan bisa bertukar tempat. Pada 200 citra test BSDS500, urutan enam metode Tabel 5 sama dengan naskah (docs/00_RENCANA_KERJA.md §5f).",
     "rank_note_grid": "Angka mutlak tidak sama dengan naskah karena citranya berbeda; Tabel 4 dihitung pada split validasi BSDS500 (100 citra). Yang dibandingkan adalah urutan dan rasionya."
+  },
+  "statusbar": {
+    "ready": "Siap",
+    "loaded_in": "Python siap dalam {s} dtk",
+    "computing": "Menghitung",
+    "queued": "(+{n} antre)",
+    "last": "terakhir: {op}, {ms}",
+    "failed": "gagal",
+    "background": "Latar belakang: {n} tugas",
+    "background_title": "Tugas prioritas rendah (kurva PR 99 threshold) yang dihitung saat tidak ada permintaan lain",
+    "libs_title": "Paket Python yang sudah dimuat di browser",
+    "loading_libs": " · memuat {libs}…",
+    "build": "build",
+    "op": {
+      "meta": "metadata",
+      "load_image": "memuat citra",
+      "trace_pixel": "trace piksel",
+      "kernel_at": "inspektur kernel",
+      "compare_maps": "peta Perbandingan",
+      "compare_curves": "kurva PR Perbandingan",
+      "compare_eval": "TP/FP/FN Perbandingan",
+      "compare_verify": "verifikasi 99 threshold"
+    }
   }
 }

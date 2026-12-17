@@ -210,7 +210,6 @@ export default function ComparePage({ pl }) {
       <div className="controls">
         <ImageSource spec={pl.imageSpec} setSpec={pl.setImageSpec} image={pl.image} samples={pl.meta?.samples} />
       </div>
-      {pl.status.phase !== 'ready' && <div className="status">{t(`status.${pl.status.phase}`)}…</div>}
       {cmp.err && <div className="status bad">{cmp.err}</div>}
       <div className="cmp-bar">
         <div className="seg" role="group" aria-label={t('cmp.group')}>

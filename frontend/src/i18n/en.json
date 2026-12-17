@@ -303,5 +303,28 @@
     "rank_summary": "ODS order: {c} of {n} pairs of entries ordered as in the manuscript ({src}).",
     "rank_note": "Absolute numbers differ from the manuscript because the images differ (a few sample images vs the whole dataset). What is compared is the order and the ratios. With only a few images, entries with close ODS can swap places. On the 200 BSDS500 test images, the order of the six Table 5 methods equals the manuscript's (docs/00_RENCANA_KERJA.md §5f).",
     "rank_note_grid": "Absolute numbers differ from the manuscript because the images differ; Table 4 was computed on the BSDS500 validation split (100 images). What is compared is the order and the ratios."
+  },
+  "statusbar": {
+    "ready": "Ready",
+    "loaded_in": "Python ready in {s} s",
+    "computing": "Computing",
+    "queued": "(+{n} queued)",
+    "last": "last: {op}, {ms}",
+    "failed": "failed",
+    "background": "Background: {n} jobs",
+    "background_title": "Low-priority jobs (99-threshold PR curves) computed when no other request is waiting",
+    "libs_title": "Python packages loaded in the browser",
+    "loading_libs": " · loading {libs}…",
+    "build": "build",
+    "op": {
+      "meta": "metadata",
+      "load_image": "loading image",
+      "trace_pixel": "pixel trace",
+      "kernel_at": "kernel inspector",
+      "compare_maps": "Comparison maps",
+      "compare_curves": "Comparison PR curves",
+      "compare_eval": "Comparison TP/FP/FN",
+      "compare_verify": "99-threshold verification"
+    }
   }
 }

@@ -21,6 +21,10 @@ const queues = { normal: [], low: [] }
 let pumping = false
 
 const status = (phase, extra = {}) => self.postMessage({ kind: 'status', phase, ...extra })
+// Libraries for the status bar: loaded, and being loaded in the background.
+const BASE_LIBS = ['numpy', 'Pillow', 'OpenCV']
+const EVAL_LIBS = ['SciPy', 'scikit-image', 'pandas']
+const libs = (loaded, loading = []) => self.postMessage({ kind: 'libs', loaded, loading })
 
 async function init() {
   const t0 = performance.now()
@@ -28,7 +32,9 @@ async function init() {
   const { loadPyodide } = await import(/* @vite-ignore */ `${CDN}pyodide.mjs`)
   py = await loadPyodide({ indexURL: CDN })
   status('packages')
+  libs([], BASE_LIBS)
   await py.loadPackage(['numpy', 'pillow', 'opencv-python'])
+  libs(BASE_LIBS)
   status('code')
   const manifest = await (await fetch(new URL('py/manifest.json', BASE))).json()
   await Promise.all(manifest.files.map(async (f) => {
@@ -81,7 +87,10 @@ async function fetchSample(name) {
 async function ensureEval(visible) {
   await ready
   if (evalLoaded) return
-  evalPromise ??= py.loadPackage(['scipy', 'scikit-image', 'pandas']).then(() => { evalLoaded = true })
+  if (!evalPromise) {
+    libs(BASE_LIBS, EVAL_LIBS)
+    evalPromise = py.loadPackage(['scipy', 'scikit-image', 'pandas']).then(() => { evalLoaded = true; libs([...BASE_LIBS, ...EVAL_LIBS]) })
+  }
   if (visible) status('eval_packages')
   try { await evalPromise } finally { if (visible) status('ready') }
 }
