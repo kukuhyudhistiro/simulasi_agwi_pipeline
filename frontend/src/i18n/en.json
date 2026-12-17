@@ -54,7 +54,12 @@
     "body": "This app runs the A-GWi pipeline stage by stage. Each stage shows the formulas of the paper, the resulting maps, a numerical trace for one pixel, and the Python code that actually runs. The numbers come from the reference scripts methods_v2.py and evaluate_v2.py of the localgradientactivity- repository (commit ed5ce90), run in the browser with Pyodide. The per-pixel convolution uses a vectorized form of _agwi_svc (Numba is not available in Pyodide) that is bit-identical to the original.",
     "sources": "Sources",
     "compare": "The Comparison & Ablation page computes the 6 methods of Table 5, the ablation variants of Table 8 and the Table 4 grid on the chosen image, checks the maps against the native maps (SHA-256), and shows the manuscript's numbers next to them. PR curves of the bundled samples come from a native precomputation that can be recomputed in the browser.",
-    "samples": "Samples: BSDS500 (official BSR archive; Arbelaez et al., reference [38] of the manuscript), UDED (github.com/xavysp/UDED; Soria et al., reference [37] of the manuscript; MIT licence, for research and academic use), the author's maize photos (the downstream application named in Section 6 of the manuscript, not evaluated there), and synthetic images made by the app."
+    "samples": "Samples: BSDS500 (official BSR archive; Arbelaez et al., reference [38] of the manuscript), UDED (github.com/xavysp/UDED; Soria et al., reference [37] of the manuscript; MIT licence, for research and academic use), the author's maize photos (the downstream application named in Section 6 of the manuscript, not evaluated there), and synthetic images made by the app.",
+    "purpose": "The GWi+ODPS and A-GWi pipeline simulation websites provide practical information on how the pipelines of Paper 1 and Paper 2 are applied; both papers are part of the roadmap of the Kernel-Guided Wavelet dissertation.",
+    "developer": "Developer",
+    "roadmap": "Kernel-Guided Wavelet dissertation roadmap",
+    "this_site": "this site",
+    "open_site": "open simulation"
   },
   "frame": {
     "rgb": "RGB image",

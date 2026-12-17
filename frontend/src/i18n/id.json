@@ -8,7 +8,7 @@
   },
   "nav": {
     "pipeline": "Pipeline",
-    "about": "Tentang",
+    "about": "Tentang Aplikasi",
     "compare": "Perbandingan & Ablasi"
   },
   "stage": {
@@ -54,7 +54,12 @@
     "body": "Aplikasi ini menjalankan pipeline A-GWi tahap demi tahap. Setiap stage menampilkan formula dari naskah, peta hasil, trace angka untuk satu piksel, dan kode Python yang benar-benar dijalankan. Angka dihitung oleh skrip rujukan methods_v2.py dan evaluate_v2.py dari repositori localgradientactivity- (commit ed5ce90), yang dijalankan di browser dengan Pyodide. Konvolusi per piksel memakai bentuk ter-vektorisasi dari _agwi_svc (Numba tidak tersedia di Pyodide) yang identik bit dengan fungsi aslinya.",
     "sources": "Sumber",
     "compare": "Halaman Perbandingan & Ablasi menghitung 6 metode Tabel 5, varian ablasi Tabel 8, dan grid Tabel 4 pada citra terpilih, membandingkan petanya dengan peta native (SHA-256), dan menampilkan angka naskah di sebelahnya. Kurva PR sampel bawaan diambil dari pra-komputasi native yang bisa dihitung ulang di browser.",
-    "samples": "Sampel: BSDS500 (arsip resmi BSR; Arbelaez dkk., rujukan [38] naskah), UDED (github.com/xavysp/UDED; Soria dkk., rujukan [37] naskah; lisensi MIT, untuk riset dan akademik), foto jagung milik penulis (aplikasi hilir yang disebut di §6 naskah, belum dievaluasi di naskah), dan citra sintetis buatan aplikasi."
+    "samples": "Sampel: BSDS500 (arsip resmi BSR; Arbelaez dkk., rujukan [38] naskah), UDED (github.com/xavysp/UDED; Soria dkk., rujukan [37] naskah; lisensi MIT, untuk riset dan akademik), foto jagung milik penulis (aplikasi hilir yang disebut di §6 naskah, belum dievaluasi di naskah), dan citra sintetis buatan aplikasi.",
+    "purpose": "Web Simulasi Pipeline GWi+ODPS dan A-GWi digunakan sebagai sarana informasi praktikal penerapan pipeline pada Paper 1 dan 2 yang merupakan bagian dari roadmap Disertasi Kernel-Guided Wavelet.",
+    "developer": "Pengembang",
+    "roadmap": "Roadmap Disertasi Kernel-Guided Wavelet",
+    "this_site": "situs ini",
+    "open_site": "buka simulasi"
   },
   "frame": {
     "rgb": "Citra RGB",

@@ -1,10 +1,12 @@
 import { useI18n } from '../i18n/I18nContext.jsx'
+import AboutIdentity from '../components/AboutIdentity.jsx'
 
 export default function AboutPage() {
   const { t } = useI18n()
   return (
     <div className="about">
       <h2>{t('about.title')}</h2>
+      <AboutIdentity current="agwi" />
       <p>{t('about.body')}</p>
       <p>{t('about.compare')}</p>
       <p>{t('about.samples')}</p>
